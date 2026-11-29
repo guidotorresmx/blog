@@ -12,7 +12,7 @@ html(lang=config.language class= `appearance-${ appearance }`)
     meta(charset='UTF-8')
     title= pageTitle
     meta(name="description" content= config.description || theme.user && theme.user.description)
-    meta(name="viewport" content="width=device-width, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, initial-scale=1")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
 
     <!-- Google Analytics -->
     if(theme.ga_track_id)
@@ -37,37 +37,35 @@ html(lang=config.language class= `appearance-${ appearance }`)
         s.parentNode.insertBefore(hm, s);
         })();
     <!-- End Baidu Analytics -->
-    
-
 
     link(rel="icon" href= url_for(theme.favicon))
+    link(rel="preconnect" href="https://fonts.googleapis.com")
+    link(rel="preconnect" href="https://fonts.gstatic.com" crossorigin)
+    link(rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap")
     link(rel="stylesheet" href= url_for('/style/common/bulma.css'))
     link(rel="stylesheet" href= url_for('/style/base.css'))
     link(rel="stylesheet" href= url_for('/style/common/helper.css'))
     script(src= url_for("/js/common.js"))
-    //link(rel='stylesheet' href='https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css')
-    //link(rel='stylesheet' href='https://fonts.googleapis.com/icon?family=Material+Icons')
-    //script(src='https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.min.js' crossorigin='anonymous')
+    script(src= url_for("/js/nav.js"), defer)
     block head
 
   body.is-flex.is-flex-direction-column
     include widget-header
     main
       block content
-    footer.is-flex.is-flex-direction-column.is-align-items-center.is-flex-shrink-0.is-family-serif
+    footer.site-footer.is-flex.is-flex-direction-column.is-align-items-center.is-flex-shrink-0
       section.sns-container
         include widget-sns
-      p.text-center.text-muted
-          br
-          | 2022. guidotorresmx. All rights unreserved. Created by 
-          a(href='https://github.com/guidotorresmx') @guidotorresmx
-          | . Source code can be found at 
-          a(href='https://github.com/guidotorresmx/blog') @guidotorresmx/resume
-          |  This blog uses Pug, Sass, Hexo, Bootstrap and Bulma.
+      p.footer-copy.has-text-centered
+        | guidotorresmx · Created by 
+        a(href='https://github.com/guidotorresmx' target='_blank' rel='noopener noreferrer') @guidotorresmx
+        | . Source code at 
+        a(href='https://github.com/guidotorresmx/blog' target='_blank' rel='noopener noreferrer') @guidotorresmx/blog
+        | . Built with Hexo, Pug &amp; Sass.
 
-      div
-        span!= theme.user && theme.user.footnotes
+      if theme.user && theme.user.footnotes
+        div
+          span!= theme.user.footnotes
 
     script(async defer src="https://buttons.github.io/buttons.js")
     block script
-

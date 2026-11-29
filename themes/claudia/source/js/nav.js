@@ -1,42 +1,37 @@
-document.addEventListener('DOMContentLoaded', () => {
-    toggleBurger();
-    hideNav();
-  });
+document.addEventListener("DOMContentLoaded", () => {
+  const navbar = document.getElementById("navbar");
+  const navToggle = document.getElementById("nav-toggle");
+  const navMenu = document.getElementById("nav-menu");
 
-function hideNav(){
-  const $navbar = document.getElementById("navbar");
-  let lastScroll = 0;
-  
-  window.addEventListener('scroll', () => {
-    const currentScroll = window.pageYOffset;
-    if(currentScroll <= 0){
-      $navbar.classList.remove('scroll-up');
+  const onScroll = () => {
+    const y = window.scrollY || window.pageYOffset;
+    if (navbar) {
+      navbar.classList.toggle("is-scrolled", y > 24);
     }
-    if(currentScroll > lastScroll && !$navbar.classList.contains('scroll-down')){
-      $navbar.classList.remove('scroll-up');
-      $navbar.classList.add('scroll-down');
-    }
-    if(currentScroll < lastScroll && !$navbar.classList.contains('scroll-up')){
-      $navbar.classList.remove('scroll-down');
-      $navbar.classList.add('scroll-up');        
-    }
-    lastScroll = currentScroll;
-  })
-}
-  
+  };
 
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
 
-function toggleBurger(){
-  const $navbarBurgers = Array.prototype.slice.call(document.querySelectorAll('.navbar-burger'), 0);
-  $navbarBurgers.forEach( el => {
-    el.addEventListener('click', () => {
-
-      const target = el.dataset.target;
-      const $target = document.getElementById(target);
-
-      // Toggle the "is-active" class on both the "navbar-burger" and the "navbar-menu"
-      el.classList.toggle('is-active');
-      $target.classList.toggle('is-active');
+  if (navToggle && navMenu) {
+    navToggle.addEventListener("click", () => {
+      const expanded = navToggle.getAttribute("aria-expanded") === "true";
+      navToggle.setAttribute("aria-expanded", String(!expanded));
+      navMenu.classList.toggle("is-open", !expanded);
     });
-  });
-}
+
+    navMenu.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        navToggle.setAttribute("aria-expanded", "false");
+        navMenu.classList.remove("is-open");
+      });
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        navToggle.setAttribute("aria-expanded", "false");
+        navMenu.classList.remove("is-open");
+      }
+    });
+  }
+});
