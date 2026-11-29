@@ -2,35 +2,271 @@
 
 .about-page {
   min-height: calc(100vh - 180px);
-  padding: 2.5rem 0;
+  padding: 2.5rem 24px 3.5rem;
+}
 
-  .about-card {
-    max-width: 780px;
-    margin: 0 auto;
-    padding: 2.25rem 2.5rem;
-    border-radius: 18px;
-    background: rgba(19, 22, 34, 0.82);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 20px 50px -18px rgba(0, 0, 0, 0.55);
+.about-shell {
+  max-width: 1020px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* Hero Card */
+.about-hero-card {
+  padding: 2.5rem 2.75rem;
+  border-radius: 20px;
+  background: rgba(19, 22, 34, 0.84);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.6);
+}
+
+.about-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  color: #f58a78;
+  background: rgba(245, 138, 120, 0.12);
+  border: 1px solid rgba(245, 138, 120, 0.28);
+  margin-bottom: 16px;
+}
+
+.about-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f58a78;
+  box-shadow: 0 0 10px #f58a78;
+}
+
+.about-name {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(2.1rem, 4.5vw, 3.1rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  margin: 0 0 6px;
+
+  .about-accent {
+    background: linear-gradient(135deg, #f58a78 0%, #9477f5 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+.about-role {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #c7b8ff;
+  margin: 0 0 20px;
+}
+
+.about-bio {
+  max-width: 68ch;
+  color: #c2c9dc;
+  font-size: 1rem;
+  line-height: 1.72;
+
+  p {
+    margin: 0 0 14px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
   }
 
-  .about-title {
+  strong {
+    color: #ffffff;
+    font-weight: 600;
+  }
+}
+
+.about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.about-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 18px;
+  border-radius: 11px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: transform 0.2s ease, box-shadow 0.2s ease,
+    background-color 0.2s ease, border-color 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.about-btn--primary {
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #d85a4a 0%, #6d46e8 100%);
+  border-color: rgba(255, 255, 255, 0.18);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 8px 22px -6px rgba(109, 70, 232, 0.55);
+
+  &:hover {
+    color: #ffffff !important;
+    background: linear-gradient(135deg, #e26756 0%, #7c56f2 100%);
+    box-shadow: 0 12px 28px -5px rgba(124, 86, 242, 0.65);
+  }
+}
+
+.about-btn--ghost {
+  color: #f4f6fc !important;
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.14);
+
+  &:hover {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.11);
+    border-color: rgba(148, 119, 245, 0.5);
+  }
+}
+
+/* Focus Pillars Grid */
+.about-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.pillar-card {
+  padding: 22px 24px;
+  border-radius: 16px;
+  background: rgba(19, 22, 34, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 0.22s ease, border-color 0.22s ease,
+    background-color 0.22s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    background: rgba(25, 29, 45, 0.9);
+    border-color: rgba(245, 138, 120, 0.42);
+  }
+
+  &.pillar-card--violet:hover {
+    border-color: rgba(148, 119, 245, 0.48);
+  }
+
+  .pillar-badge {
+    display: inline-block;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #f58a78;
+    background: rgba(245, 138, 120, 0.12);
+    border: 1px solid rgba(245, 138, 120, 0.25);
+    padding: 2px 9px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+
+  &.pillar-card--violet .pillar-badge {
+    color: #c7b8ff;
+    background: rgba(148, 119, 245, 0.14);
+    border-color: rgba(148, 119, 245, 0.3);
+  }
+
+  h2 {
     font-family: "Space Grotesk", sans-serif;
+    font-size: 1.08rem;
     font-weight: 700;
-    letter-spacing: -0.02em;
-    text-transform: capitalize;
-    color: #9477f5;
+    color: #ffffff;
+    margin: 0 0 8px;
+    letter-spacing: -0.015em;
+  }
+
+  p {
     font-size: 0.9rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    margin-bottom: 1rem;
+    line-height: 1.6;
+    color: #a6aec4;
+    margin: 0;
+  }
+}
+
+/* Stack & Interests Grid */
+.about-stack-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.stack-card {
+  padding: 22px 24px;
+  border-radius: 16px;
+  background: rgba(19, 22, 34, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.stack-title {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #9477f5;
+  margin: 0 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #ffd4cc;
+  background: rgba(245, 138, 120, 0.1);
+  border: 1px solid rgba(245, 138, 120, 0.28);
+
+  &.chip--violet {
+    color: #dfd6ff;
+    background: rgba(148, 119, 245, 0.12);
+    border-color: rgba(148, 119, 245, 0.3);
+  }
+}
+
+@media screen and (max-width: 860px) {
+  .about-pillars,
+  .about-stack-grid {
+    grid-template-columns: 1fr;
   }
 }
 
 @media screen and (max-width: 640px) {
-  .about-page .about-card {
-    padding: 1.5rem 1.25rem;
+  .about-page {
+    padding: 1.5rem 16px 2.5rem;
+  }
+
+  .about-hero-card {
+    padding: 1.65rem 1.4rem;
   }
 }

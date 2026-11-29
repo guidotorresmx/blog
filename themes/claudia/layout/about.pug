@@ -4,8 +4,74 @@ block append head
     link(rel='stylesheet' href= url_for('/style/about.css'))
 
 block content
-    main.about-page.is-flex.is-align-items-center.content.is-full-height
-        .container.is-max-desktop.px-4
-            section.about-card
-                h2.about-title= __('about me')
-                article!= page.content
+    div.about-page
+        .about-shell
+            section.about-hero-card
+                .about-eyebrow
+                    span.about-dot(aria-hidden="true")
+                    span About Me · Katy, TX
+                h1.about-name
+                    | Marco 
+                    span.about-accent Guido
+                p.about-role Test Engineer
+                .about-bio!= page.content
+                .about-actions
+                    a.about-btn.about-btn--primary(href="/resume") View Resume
+                    a.about-btn.about-btn--ghost(href="/landing/") Interactive Demo
+                    a.about-btn.about-btn--ghost(href="mailto:marco@guidotorres.mx") Email Me
+                    a.about-btn.about-btn--ghost(href="https://github.com/guidotorresmx" target="_blank" rel="noopener noreferrer") GitHub
+
+            section.about-pillars(aria-label="Core focus areas")
+                article.pillar-card
+                    span.pillar-badge 01
+                    h2 Test Engineering &amp; Automation
+                    p Designing reliable test suites, automated verification pipelines, and quality gates across software and hardware-adjacent systems.
+                article.pillar-card.pillar-card--violet
+                    span.pillar-badge 02
+                    h2 Software &amp; Cloud Systems
+                    p Building and validating APIs, microservices, and CI/CD workflows using Python, C++, Docker, Kubernetes, AWS, and Azure.
+                article.pillar-card
+                    span.pillar-badge 03
+                    h2 Embedded &amp; Interactive Web
+                    p Combining MSc &amp; BSc Electrical and Computer Engineering roots with creative web experiments, 3D visuals, and developer tools.
+
+            section.about-stack-grid(aria-label="Technical stack and interests")
+                article.stack-card
+                    h3.stack-title Languages
+                    .chip-group
+                        span.chip Python
+                        span.chip C++
+                        span.chip C#
+                        span.chip JavaScript
+                        span.chip TypeScript
+                        span.chip HTML / CSS
+                        span.chip MATLAB
+                        span.chip Bash
+                        span.chip PowerShell
+
+                article.stack-card
+                    h3.stack-title Cloud, Testing &amp; Infra
+                    .chip-group
+                        span.chip.chip--violet CI/CD Pipelines
+                        span.chip.chip--violet Test Automation
+                        span.chip.chip--violet AWS
+                        span.chip.chip--violet Azure
+                        span.chip.chip--violet Docker
+                        span.chip.chip--violet Kubernetes
+                        span.chip.chip--violet Linux
+                        span.chip.chip--violet Git
+                        span.chip.chip--violet PostgreSQL
+                        span.chip.chip--violet MongoDB
+                        span.chip.chip--violet Redis
+                        span.chip.chip--violet Node.js
+
+                article.stack-card
+                    h3.stack-title Workflow &amp; Interests
+                    .chip-group
+                        span.chip Embedded Electronics
+                        span.chip Microservices
+                        span.chip Machine Learning
+                        span.chip IoT
+                        span.chip WSL &amp; Linux
+                        span.chip Postman
+                        span.chip VS Code
