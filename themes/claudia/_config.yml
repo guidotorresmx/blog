@@ -23,7 +23,7 @@ social:
 
 user:
   name: Marco Guido
-  avatar: /images/avatar.png
+  avatar: /images/avatar.jpg
   location: Katy, TX
   description: Programming, electronics and Opinions in that order
   footnotes: # footnotes
@@ -62,4 +62,4 @@ ga_domain:
 ba_track_id:
 
 # picture of about page
-about_pic: avatar.png
+about_pic:
