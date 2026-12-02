@@ -1,5 +1,5 @@
 ---
-title: "Unikernels: qué son, cómo funcionan y demo interactiva"
+title: "Unikernels: What They Are, How They Work, and an Interactive Demo"
 date: 2026-12-02 08:00:00
 tags:
   - unikernel
@@ -12,32 +12,32 @@ categories:
   - systems
 ---
 
-Cuando desplegamos un microservicio en la nube, casi siempre cargamos muchísimo más de lo que nuestra aplicación necesita: un kernel de propósito general con cientos de drivers, utilidades de usuario, shells, daemons del sistema y capas de abstracción diseñadas para computadoras multiusuario.
+When we deploy a microservice to the cloud, we almost always ship far more than our application actually needs: a general-purpose kernel with hundreds of drivers, userland utilities, interactive shells, background daemons, and abstraction layers built for multi-user computers.
 
-Los **unikernels** proponen una idea radicalmente más limpia: compilar tu aplicación junto con **únicamente las micro-librerías de sistema operativo que realmente utiliza**, generando una sola imagen inmutable de espacio único que arranca directamente sobre un hipervisor (como KVM, Xen o Firecracker).
+**Unikernels** take a radically leaner approach: you compile your application together with **only the operating-system micro-libraries it actually uses**, producing a single immutable, single-address-space image that boots directly on a hypervisor (such as KVM, Xen, or Firecracker).
 
-## ¿Qué cambia frente a una VM o un contenedor?
+## How Do Unikernels Differ from VMs and Containers?
 
-En una máquina virtual tradicional corres un sistema operativo completo por cada instancia. Con contenedores (Docker/OCI) eliminas el sistema operativo invitado duplicado, pero todos los contenedores siguen compartiendo el mismo kernel Linux monolítico del host.
+In a traditional virtual machine, every instance runs a full guest operating system. Containers (Docker/OCI) remove the duplicated guest OS, yet every container on a host still shares the same monolithic Linux kernel.
 
-Un **unikernel** combina lo mejor de ambos mundos:
+A **unikernel** combines the best properties of both:
 
-- **Aislamiento por hardware:** cada instancia corre sobre el hipervisor como una micro-VM independiente.
-- **Tamaño diminuto:** en lugar de cientos de megabytes o gigabytes, una imagen suele pesar entre **1 y 10 MB**.
-- **Arranque en milisegundos:** sin `systemd`, sin scripts de inicio ni servicios ociosos, el servicio responde en **5–30 ms** (ideal para *scale-to-zero* y *edge computing*).
-- **Superficie de ataque mínima:** al no incluir `/bin/sh`, `ssh`, ni syscalls innecesarias, muchos ataques clásicos de ejecución remota de comandos (RCE) simplemente no tienen qué ejecutar.
+- **Hardware-level isolation:** each instance runs directly on the hypervisor as an independent micro-VM.
+- **Tiny footprint:** instead of hundreds of megabytes or gigabytes, an image typically weighs **1–15 MB**.
+- **Millisecond cold boots:** with no `systemd`, init scripts, or idle background services, the app starts answering traffic in **5–30 ms** (ideal for *scale-to-zero* and *edge computing*).
+- **Minimal attack surface:** with no `/bin/sh`, no `ssh`, no `fork()`, and no unused syscalls, classic remote code execution (RCE) payloads have nothing to invoke.
 
-| Característica | VM Tradicional | Contenedor (Docker) | Unikernel |
+| Characteristic | Traditional VM | Container (Docker) | Unikernel |
 | :--- | :--- | :--- | :--- |
-| **Tamaño típico** | 500 MB – 4 GB | 20 MB – 300 MB | 1 MB – 15 MB |
-| **Arranque en frío** | Segundos (5–30 s) | Cientos de ms (200–800 ms) | Milisegundos (5–30 ms) |
-| **Aislamiento** | Hardware (Hipervisor) | Namespaces / cgroups (kernel compartido) | Hardware (Hipervisor) |
-| **Shell / SSH** | Sí | Opcional (frecuente) | No (imagen inmutable) |
-| **Caso ideal** | Cargas generales / legacy | Microservicios estándar | Edge, IoT, serverless, red segura |
+| **Typical image size** | 500 MB – 4 GB | 20 MB – 300 MB | 1 MB – 15 MB |
+| **Cold boot time** | Seconds (5–30 s) | Hundreds of ms (200–800 ms) | Milliseconds (5–30 ms) |
+| **Isolation boundary** | Hardware (Hypervisor) | Namespaces / cgroups (shared kernel) | Hardware (Hypervisor) |
+| **Shell / SSH** | Yes | Optional (very common) | No (immutable image) |
+| **Best fit** | General / legacy workloads | Standard microservices | Edge, IoT, serverless, security-critical networking |
 
-## Demo interactiva
+## Interactive Demo & Shell
 
-Prueba abajo cómo cambia el tamaño de la imagen, el tiempo de arranque y la superficie de ataque al activar o desactivar micro-librerías en un unikernel, y ejecuta tanto la **carrera de arranque en frío** como la **simulación de intrusión (`exec /bin/sh`)**:
+Experiment below with how toggling micro-libraries affects image size, cold-boot speed, and syscall surface. You can launch the **Cold Boot Race**, trigger an **`exec /bin/sh` intrusion test**, or type directly into the **interactive hypervisor console** (try `help`, `kraft build`, `kraft run`, `curl /`, `ps`, `ls /`, `syscalls`, `enable tls`, or `exec /bin/sh`):
 
 {% raw %}
 <link rel="stylesheet" href="/blog/demos/unikernel-demo.css">
@@ -45,19 +45,19 @@ Prueba abajo cómo cambia el tamaño de la imagen, el tiempo de arranque y la su
 <script src="/blog/demos/unikernel-demo.js" defer></script>
 {% endraw %}
 
-## Ecosistema actual de Unikernels
+## The Unikernel Ecosystem
 
-Hoy existen varios proyectos maduros según el lenguaje y nivel de compatibilidad POSIX que necesites:
+Several mature projects exist today depending on your language and how much POSIX compatibility you want:
 
-1. **Unikraft:** uno de los proyectos más activos (CNCF / Linux Foundation). Funciona como un "compilador de unikernels" modular que ensambla micro-librerías para aplicaciones C, C++, Rust, Go, Python o Node.js.
-2. **MirageOS:** escrito en OCaml, enfocado en servicios de red ultra seguros con tipado estático fuerte.
-3. **Nanos (con `ops`):** orientado a correr binarios Linux existentes (Go, Node, Python, Rust) como unikernel sin reescribir código.
-4. **OSv:** diseñado para ejecutar cargas empresariales (especialmente JVM y apps Linux) con mínimo overhead.
-5. **Unikernel Linux (UKL):** iniciativa de investigación que permite compilar el propio kernel Linux junto con `glibc` y tu aplicación en un solo binario de espacio único.
+1. **Unikraft:** one of the most active projects (CNCF / Linux Foundation). It works like a modular "unikernel compiler" that assembles micro-libraries for C, C++, Rust, Go, Python, or Node.js workloads.
+2. **MirageOS:** written in OCaml, focused on ultra-secure, strongly typed network services.
+3. **Nanos (with `ops`):** designed to run existing Linux ELF binaries (Go, Node, Python, Rust) as unikernels without rewriting application code.
+4. **OSv:** engineered for enterprise cloud workloads (especially JVM and Linux binaries) with minimal virtualization overhead.
+5. **Unikernel Linux (UKL):** a research initiative that compiles the Linux kernel itself together with `glibc` and your application into a single address-space binary.
 
-## Ejemplo práctico con Unikraft (`kraft`)
+## Hands-On Example with Unikraft (`kraft`)
 
-Para correr un servicio HTTP mínimo como unikernel en tu máquina con KVM/QEMU, basta con definir un `Kraftfile` que declare el runtime y las librerías mínimas:
+To run a minimal HTTP service as a unikernel locally on KVM/QEMU, define a `Kraftfile` specifying the runtime and entrypoint:
 
 ```yaml
 spec: v0.6
@@ -71,18 +71,18 @@ rootfs: ./Dockerfile
 cmd: ["/server"]
 ```
 
-Y con un par de comandos compilas e inicias la micro-imagen:
+Then build and boot the micro-image with two commands:
 
 ```bash
-# Compilar la imagen de espacio único para KVM (x86_64)
+# Compile the single-address-space image for KVM (x86_64)
 kraft build --plat qemu --arch x86_64
 
-# Arrancar el unikernel mapeando el puerto 8080
+# Boot the unikernel and forward port 8080
 kraft run -p 8080:8080 --plat qemu --arch x86_64
 ```
 
-En cuestión de milisegundos el servidor responde en `http://localhost:8080` sin haber levantado un sistema operativo tradicional detrás.
+Within milliseconds, the server responds at `http://localhost:8080` without ever booting a traditional operating system underneath.
 
-## ¿Cuándo conviene usarlos?
+## When Should You Use Them?
 
-Los unikernels todavía implican un flujo de depuración más estricto que Docker (no puedes hacer `docker exec -it` para inspeccionar en vivo; dependes de telemetría, logs y pruebas automatizadas antes de compilar). Sin embargo, para **servicios serverless con arranque instantáneo, dispositivos edge/IoT con memoria limitada, proxies de red y cargas críticas en seguridad**, su modelo de imagen mínima e inmutable ofrece una ventaja difícil de igualar.
+Unikernels do require a stricter operational workflow than containers — you cannot run `docker exec -it` to poke around inside a live instance, so you rely on structured telemetry, logs, and automated testing before shipping. Still, for **scale-to-zero serverless workloads, memory-constrained edge/IoT devices, high-speed network proxies, and security-sensitive services**, their minimal, immutable model is tough to beat.
