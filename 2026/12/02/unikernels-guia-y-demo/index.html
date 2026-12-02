@@ -1,0 +1,91 @@
+<!DOCTYPE html><html class="appearance-dark" lang="en"><head><meta charset="UTF-8"><title>Unikernels: qué son, cómo funcionan y demo interactiva</title><meta name="description" content="Test Engineer · Automation, software, electronics &amp; notes."><meta name="viewport" content="width=device-width, initial-scale=1.0"><!-- Google Analytics --><!-- End Google Analytics -->
+<!-- Baidu Analytics --><!-- End Baidu Analytics --><link rel="icon" href="/blog/images/logo-rounded.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@600;700&amp;display=swap"><link rel="stylesheet" href="/blog/style/common/bulma.css"><link rel="stylesheet" href="/blog/style/base.css"><link rel="stylesheet" href="/blog/style/common/helper.css"><script src="/blog/js/common.js"></script><script src="/blog/js/nav.js" defer></script><link rel="stylesheet" href="/blog/style/post.css"><link rel="stylesheet" href="/blog/style/themes/highlight-theme-light.css"><script src="/blog/js/highlight.pack.js"></script><meta name="description" content="Cuando desplegamos un microservicio en la nube, casi siempre cargamos muchísimo más de lo que nuestra aplicación necesita: un kernel de propósito general con cientos de drivers, utilidades de usuario, shells, daemons del sistema y capas de abstracción diseñadas para computadoras multiusuario.
+Los unikernels proponen una idea radicalmente más limpia: compil.."><meta name="generator" content="Hexo 6.3.0">
+<style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
+<link rel="alternate" href="/blog/atom.xml" title="Marco Guido's blog" type="application/atom+xml">
+</head><body class="is-flex is-flex-direction-column"><nav class="site-nav is-hidden-print" id="navbar" role="navigation" aria-label="Main navigation"><div class="nav-inner"><a class="nav-brand" href="/"><svg id="logo-brand" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 500 411"><defs><style>.cls-1{fill:#f58a78;}.cls-2{fill:#9477f5;}.cls-3{fill:#825ff5;}.cls-4{fill:#7047f5;}</style></defs><g id="gt"><path class="cls-1" d="M387.42,93,491.91,57.74a11.88,11.88,0,0,0,7.46-15.06l-6.68-19.82a11.88,11.88,0,0,0-15.06-7.46L361.88,54.45,319.54,68.73,256.35,90.05a11.75,11.75,0,0,1-10.94-1.77C204.61,56.67,152.94,44.77,104.74,61c-81.84,27.61-122.6,125.81-91,219.34S137.17,427.34,219,399.73c32.74-11,58.88-33.39,76.46-62.2,5.22-8.54,18.11-6.95,21.3,2.53h0a11.88,11.88,0,0,0,15.06,7.46l19.82-6.68a11.88,11.88,0,0,0,7.46-15.06L309.57,179a11.88,11.88,0,0,0-15.06-7.46L147.68,221a11.88,11.88,0,0,0-7.46,15.06l6.68,19.82A11.88,11.88,0,0,0,162,263.36l98.36-33.18A11.87,11.87,0,0,1,276,241c1.4,53.45-25.76,101-71.29,116.41-58.45,19.72-125-21.16-148.69-91.3s4.54-143,63-162.72c39.84-13.44,83.45,1.27,114.68,34.21a11.87,11.87,0,0,0,12.39,3.09l37.35-12.6,39.13-13.2a11.88,11.88,0,0,1,15.05,7.46l39.05,115.75L430,396.17a11.88,11.88,0,0,0,15.06,7.46l19.82-6.69a11.87,11.87,0,0,0,7.46-15.05L419,223.8,380,108A11.88,11.88,0,0,1,387.42,93Z"></path></g><g id="arrow1"><path class="cls-2" d="M112.16,292.7l6.69,19.82A11.88,11.88,0,0,0,133.9,320l104.5-35.25a11.88,11.88,0,0,1,15.06,7.46l35.25,104.49a11.88,11.88,0,0,0,15.05,7.46l19.83-6.68a11.89,11.89,0,0,0,7.46-15.06L281.51,235.57a11.88,11.88,0,0,0-15.05-7.46L119.62,277.64A11.88,11.88,0,0,0,112.16,292.7Z"></path></g><g id="arrow2"><path class="cls-3" d="M168.27,179.46,175,199.28a11.88,11.88,0,0,0,15,7.46l104.5-35.25A11.88,11.88,0,0,1,309.57,179l35.25,104.49a11.88,11.88,0,0,0,15.05,7.46l19.83-6.68a11.9,11.9,0,0,0,7.46-15.06L337.62,122.33a11.88,11.88,0,0,0-15.05-7.46L175.73,164.4A11.88,11.88,0,0,0,168.27,179.46Z"></path></g><g id="arrow3"><path class="cls-4" d="M443.26,155.92,393.73,9.09a11.88,11.88,0,0,0-15.06-7.46L271.33,37.84,231.84,51.16a11.88,11.88,0,0,0-7.46,15.06l3.4,10.08a174.84,174.84,0,0,1,17.63,12,11.75,11.75,0,0,0,10.94,1.77L300.08,75.3l50.54-17a11.87,11.87,0,0,1,15.05,7.46L400.93,170.2A11.87,11.87,0,0,0,416,177.66L435.81,171A11.88,11.88,0,0,0,443.26,155.92Z"></path></g></svg><span>guidotorresmx</span></a><div class="nav-topic" aria-hidden="true"><div class="is-full-height" id="postTopic"><!--p.is-full-height.is-flex-shrink-0.is-flex.is-align-items-center.is-justify-content-center= title--><!--p.is-full-height.is-flex-shrink-0.is-flex.is-align-items-center.is-justify-content-center= __('click_back_to_the_top')--></div></div><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu"><span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span></button><ul class="nav-links" id="nav-menu"><li><a class="nav-link is-active" href="/blog/" aria-current="page">Blog</a></li><li><a class="nav-link" href="/blog/about/">About</a></li><li><a class="nav-link" href="/resume">Resume</a></li><li><a class="nav-link" href="/landing/">Demo</a></li><li><a class="nav-link" href="/video/">Video</a></li></ul></div></nav><main><main class="container is-max-widescreen content section post-page pt-4 px-4"><div class="columns is-flex-desktop is-justify-content-center is-flex-direction-row-reverse"><div class="column is-3 is-hidden-mobile"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%C2%BFQue-cambia-frente-a-una-VM-o-un-contenedor"><span class="toc-text">¿Qué cambia frente a una VM o un contenedor?</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Demo-interactiva"><span class="toc-text">Demo interactiva</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Ecosistema-actual-de-Unikernels"><span class="toc-text">Ecosistema actual de Unikernels</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Ejemplo-practico-con-Unikraft-kraft"><span class="toc-text">Ejemplo práctico con Unikraft (kraft)</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%C2%BFCuando-conviene-usarlos"><span class="toc-text">¿Cuándo conviene usarlos?</span></a></li></ol></div><div class="column is-9"><header class="my-4"><a href="/blog/tags/unikernel"><i class="tag post-item-tag">unikernel</i></a><a href="/blog/tags/cloud"><i class="tag post-item-tag">cloud</i></a><a href="/blog/tags/linux"><i class="tag post-item-tag">linux</i></a><a href="/blog/tags/virtualization"><i class="tag post-item-tag">virtualization</i></a><a href="/blog/tags/security"><i class="tag post-item-tag">security</i></a></header><h1 class="mt-0 mb-1 is-family-serif" id="postTitle">Unikernels: qué son, cómo funcionan y demo interactiva</h1><time class="has-text-grey" datetime="2026-12-02T13:00:00.000Z">2026-12-02</time><article class="mt-2 post-content"><p>Cuando desplegamos un microservicio en la nube, casi siempre cargamos muchísimo más de lo que nuestra aplicación necesita: un kernel de propósito general con cientos de drivers, utilidades de usuario, shells, daemons del sistema y capas de abstracción diseñadas para computadoras multiusuario.</p>
+<p>Los <strong>unikernels</strong> proponen una idea radicalmente más limpia: compilar tu aplicación junto con <strong>únicamente las micro-librerías de sistema operativo que realmente utiliza</strong>, generando una sola imagen inmutable de espacio único que arranca directamente sobre un hipervisor (como KVM, Xen o Firecracker).</p>
+<h2 id="¿Que-cambia-frente-a-una-VM-o-un-contenedor"><a href="#¿Que-cambia-frente-a-una-VM-o-un-contenedor" class="headerlink" title="¿Qué cambia frente a una VM o un contenedor?"></a>¿Qué cambia frente a una VM o un contenedor?</h2><p>En una máquina virtual tradicional corres un sistema operativo completo por cada instancia. Con contenedores (Docker/OCI) eliminas el sistema operativo invitado duplicado, pero todos los contenedores siguen compartiendo el mismo kernel Linux monolítico del host.</p>
+<p>Un <strong>unikernel</strong> combina lo mejor de ambos mundos:</p>
+<ul>
+<li><strong>Aislamiento por hardware:</strong> cada instancia corre sobre el hipervisor como una micro-VM independiente.</li>
+<li><strong>Tamaño diminuto:</strong> en lugar de cientos de megabytes o gigabytes, una imagen suele pesar entre <strong>1 y 10 MB</strong>.</li>
+<li><strong>Arranque en milisegundos:</strong> sin <code>systemd</code>, sin scripts de inicio ni servicios ociosos, el servicio responde en <strong>5–30 ms</strong> (ideal para <em>scale-to-zero</em> y <em>edge computing</em>).</li>
+<li><strong>Superficie de ataque mínima:</strong> al no incluir <code>/bin/sh</code>, <code>ssh</code>, ni syscalls innecesarias, muchos ataques clásicos de ejecución remota de comandos (RCE) simplemente no tienen qué ejecutar.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th align="left">Característica</th>
+<th align="left">VM Tradicional</th>
+<th align="left">Contenedor (Docker)</th>
+<th align="left">Unikernel</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>Tamaño típico</strong></td>
+<td align="left">500 MB – 4 GB</td>
+<td align="left">20 MB – 300 MB</td>
+<td align="left">1 MB – 15 MB</td>
+</tr>
+<tr>
+<td align="left"><strong>Arranque en frío</strong></td>
+<td align="left">Segundos (5–30 s)</td>
+<td align="left">Cientos de ms (200–800 ms)</td>
+<td align="left">Milisegundos (5–30 ms)</td>
+</tr>
+<tr>
+<td align="left"><strong>Aislamiento</strong></td>
+<td align="left">Hardware (Hipervisor)</td>
+<td align="left">Namespaces / cgroups (kernel compartido)</td>
+<td align="left">Hardware (Hipervisor)</td>
+</tr>
+<tr>
+<td align="left"><strong>Shell / SSH</strong></td>
+<td align="left">Sí</td>
+<td align="left">Opcional (frecuente)</td>
+<td align="left">No (imagen inmutable)</td>
+</tr>
+<tr>
+<td align="left"><strong>Caso ideal</strong></td>
+<td align="left">Cargas generales / legacy</td>
+<td align="left">Microservicios estándar</td>
+<td align="left">Edge, IoT, serverless, red segura</td>
+</tr>
+</tbody></table>
+<h2 id="Demo-interactiva"><a href="#Demo-interactiva" class="headerlink" title="Demo interactiva"></a>Demo interactiva</h2><p>Prueba abajo cómo cambia el tamaño de la imagen, el tiempo de arranque y la superficie de ataque al activar o desactivar micro-librerías en un unikernel, y ejecuta tanto la <strong>carrera de arranque en frío</strong> como la <strong>simulación de intrusión (<code>exec /bin/sh</code>)</strong>:</p>
+
+<link rel="stylesheet" href="/blog/demos/unikernel-demo.css">
+<div id="unikernel-demo"></div>
+<script src="/blog/demos/unikernel-demo.js" defer=""></script>
+
+
+<h2 id="Ecosistema-actual-de-Unikernels"><a href="#Ecosistema-actual-de-Unikernels" class="headerlink" title="Ecosistema actual de Unikernels"></a>Ecosistema actual de Unikernels</h2><p>Hoy existen varios proyectos maduros según el lenguaje y nivel de compatibilidad POSIX que necesites:</p>
+<ol>
+<li><strong>Unikraft:</strong> uno de los proyectos más activos (CNCF / Linux Foundation). Funciona como un “compilador de unikernels” modular que ensambla micro-librerías para aplicaciones C, C++, Rust, Go, Python o Node.js.</li>
+<li><strong>MirageOS:</strong> escrito en OCaml, enfocado en servicios de red ultra seguros con tipado estático fuerte.</li>
+<li><strong>Nanos (con <code>ops</code>):</strong> orientado a correr binarios Linux existentes (Go, Node, Python, Rust) como unikernel sin reescribir código.</li>
+<li><strong>OSv:</strong> diseñado para ejecutar cargas empresariales (especialmente JVM y apps Linux) con mínimo overhead.</li>
+<li><strong>Unikernel Linux (UKL):</strong> iniciativa de investigación que permite compilar el propio kernel Linux junto con <code>glibc</code> y tu aplicación en un solo binario de espacio único.</li>
+</ol>
+<h2 id="Ejemplo-practico-con-Unikraft-kraft"><a href="#Ejemplo-practico-con-Unikraft-kraft" class="headerlink" title="Ejemplo práctico con Unikraft (kraft)"></a>Ejemplo práctico con Unikraft (<code>kraft</code>)</h2><p>Para correr un servicio HTTP mínimo como unikernel en tu máquina con KVM/QEMU, basta con definir un <code>Kraftfile</code> que declare el runtime y las librerías mínimas:</p>
+<pre><code class="yaml">spec: v0.6
+
+name: hello-unikernel
+
+runtime: base:latest
+
+rootfs: ./Dockerfile
+
+cmd: ["/server"]
+</code></pre>
+<p>Y con un par de comandos compilas e inicias la micro-imagen:</p>
+<pre><code class="bash"># Compilar la imagen de espacio único para KVM (x86_64)
+kraft build --plat qemu --arch x86_64
+
+# Arrancar el unikernel mapeando el puerto 8080
+kraft run -p 8080:8080 --plat qemu --arch x86_64
+</code></pre>
+<p>En cuestión de milisegundos el servidor responde en <code>http://localhost:8080</code> sin haber levantado un sistema operativo tradicional detrás.</p>
+<h2 id="¿Cuando-conviene-usarlos"><a href="#¿Cuando-conviene-usarlos" class="headerlink" title="¿Cuándo conviene usarlos?"></a>¿Cuándo conviene usarlos?</h2><p>Los unikernels todavía implican un flujo de depuración más estricto que Docker (no puedes hacer <code>docker exec -it</code> para inspeccionar en vivo; dependes de telemetría, logs y pruebas automatizadas antes de compilar). Sin embargo, para <strong>servicios serverless con arranque instantáneo, dispositivos edge/IoT con memoria limitada, proxies de red y cargas críticas en seguridad</strong>, su modelo de imagen mínima e inmutable ofrece una ventaja difícil de igualar.</p>
+</article><section class="jump-container is-flex is-justify-content-space-between my-6"><!-- em is empty placeholder--><em></em><a class="button is-default" href="/blog/2021/11/10/github-copilot/" title="Github Copilot"><span class="has-text-weight-semibold">Next: Github Copilot</span><i class="iconfont icon-next ml-2 has-text-grey"></i></a></section><article class="mt-6 comment-container"><script async repo="guidotorresmx" src="https://utteranc.es/client.js" issue-term="pathname" theme="preferred-color-scheme"></script></article></div></div></main></main><footer class="site-footer is-flex is-flex-direction-column is-align-items-center is-flex-shrink-0"><section class="sns-container"><a class="button is-dark no-hover" title="twitter" target="_blank" rel="noopener nofollow" href="//twitter.com/guidotorresmx"><i class="fa fa-brands fa-twitter icon is-flex"></i></a><a class="button is-dark no-hover" title="github" target="_blank" rel="noopener nofollow" href="//github.com/guidotorresmx"><i class="fa fa-brands fa-github icon is-flex"></i></a><a class="button is-dark no-hover" title="instagram" target="_blank" rel="noopener nofollow" href="//www.instagram.com/guidotorresmx"><i class="fa fa-brands fa-instagram icon is-flex"></i></a><a class="button is-dark no-hover" title="linkedin" target="_blank" rel="noopener nofollow" href="//www.linkedin.com/in/guidotorresmx"><i class="fa fa-brands fa-linkedin icon is-flex"></i></a><a class="button is-dark no-hover" title="facebook" target="_blank" rel="noopener nofollow" href="//www.facebook.com/guidotorresmx"><i class="fa fa-brands fa-facebook icon is-flex"></i></a><a class="button is-dark no-hover" title="mail" target="_blank" rel="noopener nofollow" href="mailto:marco@guidotorres.mx"><i class="fa fa-solid fa-envelope-open icon is-flex"></i></a><a class="button is-dark no-hover" title="telegram" target="_blank" rel="noopener nofollow" href="//t.me/guidotorresmx"><i class="fa fa-brands fa-telegram icon is-flex"></i></a></section><p class="footer-copy has-text-centered">guidotorresmx · Created by <a href="https://github.com/guidotorresmx" target="_blank" rel="noopener noreferrer">@guidotorresmx</a>. Source code at <a href="https://github.com/guidotorresmx/blog" target="_blank" rel="noopener noreferrer">@guidotorresmx/blog</a>. Built with Hexo, Pug &amp; Sass.</p></footer><script async defer src="https://buttons.github.io/buttons.js"></script><script src="/blog/js/post.js"></script></body></html>
