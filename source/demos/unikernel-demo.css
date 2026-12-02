@@ -1,0 +1,301 @@
+/* ==========================================================================
+   Unikernel Interactive Lab — matches guidotorres.mx dark design system
+   ========================================================================== */
+
+.uk-lab {
+  margin: 2rem 0;
+  padding: 24px;
+  border-radius: 18px;
+  background: rgba(13, 16, 26, 0.92);
+  border: 1px solid rgba(148, 119, 245, 0.28);
+  box-shadow: 0 22px 54px -18px rgba(0, 0, 0, 0.65);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #f4f6fc;
+}
+
+.uk-lab * {
+  box-sizing: border-box;
+}
+
+.uk-lab-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.uk-lab-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #f58a78;
+  background: rgba(245, 138, 120, 0.12);
+  border: 1px solid rgba(245, 138, 120, 0.3);
+}
+
+.uk-lab-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f58a78;
+  box-shadow: 0 0 8px #f58a78;
+}
+
+.uk-lab-title {
+  margin: 6px 0 0 !important;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.25rem !important;
+  font-weight: 700;
+  color: #ffffff !important;
+  border: none !important;
+}
+
+.uk-lab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.uk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform 0.18s ease, box-shadow 0.18s ease,
+    background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.uk-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.uk-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.uk-btn--primary {
+  color: #ffffff;
+  background: linear-gradient(135deg, #d85a4a 0%, #6d46e8 100%);
+  border-color: rgba(255, 255, 255, 0.18);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 8px 20px -6px rgba(109, 70, 232, 0.55);
+}
+
+.uk-btn--danger {
+  color: #fecaca;
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.uk-btn--danger:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.24);
+  border-color: rgba(248, 113, 113, 0.6);
+}
+
+.uk-section-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #9477f5;
+  margin-bottom: 10px;
+}
+
+/* Micro-library module picker */
+.uk-modules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.uk-mod {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #9ba3bc;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.18s ease;
+}
+
+.uk-mod.is-on {
+  color: #ffffff;
+  background: rgba(148, 119, 245, 0.2);
+  border-color: rgba(148, 119, 245, 0.55);
+}
+
+.uk-mod.is-locked {
+  opacity: 0.88;
+  cursor: default;
+}
+
+.uk-mod small {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.7rem;
+  color: #f58a78;
+}
+
+/* Metrics comparison cards */
+.uk-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.uk-stat {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.uk-stat-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #8b93ad;
+  margin-bottom: 4px;
+}
+
+.uk-stat-val {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.uk-stat-val--coral {
+  color: #f58a78;
+}
+
+.uk-stat-val--violet {
+  color: #c7b8ff;
+}
+
+.uk-stat-sub {
+  font-size: 0.75rem;
+  color: #8b93ad;
+  margin-top: 2px;
+}
+
+/* Boot Race Bars */
+.uk-race {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.uk-lane-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.83rem;
+  margin-bottom: 5px;
+}
+
+.uk-lane-name {
+  font-weight: 600;
+  color: #e6eaf6;
+}
+
+.uk-lane-time {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.76rem;
+  color: #a2a8bd;
+}
+
+.uk-track {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+
+.uk-bar {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  transition: width 0.08s linear;
+}
+
+.uk-bar--unikernel {
+  background: linear-gradient(90deg, #f58a78 0%, #9477f5 100%);
+}
+
+.uk-bar--container {
+  background: linear-gradient(90deg, #38bdf8 0%, #6366f1 100%);
+}
+
+.uk-bar--vm {
+  background: linear-gradient(90deg, #94a3b8 0%, #64748b 100%);
+}
+
+/* Simulated Serial Console */
+.uk-console {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #07090f;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: #cbd5e1;
+  min-height: 138px;
+  max-height: 220px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+}
+
+.uk-log-ok {
+  color: #86efac;
+}
+
+.uk-log-warn {
+  color: #fde047;
+}
+
+.uk-log-err {
+  color: #fca5a5;
+}
+
+.uk-log-accent {
+  color: #c7b8ff;
+}
+
+@media screen and (max-width: 680px) {
+  .uk-lab {
+    padding: 18px 14px;
+  }
+
+  .uk-metrics {
+    grid-template-columns: 1fr;
+  }
+}
