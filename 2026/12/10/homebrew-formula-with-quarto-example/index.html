@@ -1,0 +1,101 @@
+<!DOCTYPE html><html class="appearance-dark" lang="en"><head><meta charset="UTF-8"><title>How to Create a Homebrew Formula (with a Quarto Formula Example)</title><meta name="description" content="Test Engineer · Automation, software, electronics &amp; notes."><meta name="viewport" content="width=device-width, initial-scale=1.0"><!-- Google Analytics --><!-- End Google Analytics -->
+<!-- Baidu Analytics --><!-- End Baidu Analytics --><link rel="icon" href="/blog/images/logo-rounded.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@600;700&amp;display=swap"><link rel="stylesheet" href="/blog/style/common/bulma.css"><link rel="stylesheet" href="/blog/style/base.css"><link rel="stylesheet" href="/blog/style/common/helper.css"><script src="/blog/js/common.js"></script><script src="/blog/js/nav.js" defer></script><link rel="stylesheet" href="/blog/style/post.css"><link rel="stylesheet" href="/blog/style/themes/highlight-theme-light.css"><script src="/blog/js/highlight.pack.js"></script><meta name="description" content="In Part 1 of the Quarto + Typst series, we saw that Typst has an official Homebrew formula (brew install typst), whereas Quarto is only distributed in Homebrew as a cask (brew install --cask quarto).
+If you want to distribute your own CLI tool via Homebrew — or package a tool like Quarto as a custom Homebrew Formula for both macOS and Linux inside your own.."><meta name="generator" content="Hexo 6.3.0">
+<style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
+<link rel="alternate" href="/blog/atom.xml" title="Marco Guido's blog" type="application/atom+xml">
+</head><body class="is-flex is-flex-direction-column"><nav class="site-nav is-hidden-print" id="navbar" role="navigation" aria-label="Main navigation"><div class="nav-inner"><a class="nav-brand" href="/"><svg id="logo-brand" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 500 411"><defs><style>.cls-1{fill:#f58a78;}.cls-2{fill:#9477f5;}.cls-3{fill:#825ff5;}.cls-4{fill:#7047f5;}</style></defs><g id="gt"><path class="cls-1" d="M387.42,93,491.91,57.74a11.88,11.88,0,0,0,7.46-15.06l-6.68-19.82a11.88,11.88,0,0,0-15.06-7.46L361.88,54.45,319.54,68.73,256.35,90.05a11.75,11.75,0,0,1-10.94-1.77C204.61,56.67,152.94,44.77,104.74,61c-81.84,27.61-122.6,125.81-91,219.34S137.17,427.34,219,399.73c32.74-11,58.88-33.39,76.46-62.2,5.22-8.54,18.11-6.95,21.3,2.53h0a11.88,11.88,0,0,0,15.06,7.46l19.82-6.68a11.88,11.88,0,0,0,7.46-15.06L309.57,179a11.88,11.88,0,0,0-15.06-7.46L147.68,221a11.88,11.88,0,0,0-7.46,15.06l6.68,19.82A11.88,11.88,0,0,0,162,263.36l98.36-33.18A11.87,11.87,0,0,1,276,241c1.4,53.45-25.76,101-71.29,116.41-58.45,19.72-125-21.16-148.69-91.3s4.54-143,63-162.72c39.84-13.44,83.45,1.27,114.68,34.21a11.87,11.87,0,0,0,12.39,3.09l37.35-12.6,39.13-13.2a11.88,11.88,0,0,1,15.05,7.46l39.05,115.75L430,396.17a11.88,11.88,0,0,0,15.06,7.46l19.82-6.69a11.87,11.87,0,0,0,7.46-15.05L419,223.8,380,108A11.88,11.88,0,0,1,387.42,93Z"></path></g><g id="arrow1"><path class="cls-2" d="M112.16,292.7l6.69,19.82A11.88,11.88,0,0,0,133.9,320l104.5-35.25a11.88,11.88,0,0,1,15.06,7.46l35.25,104.49a11.88,11.88,0,0,0,15.05,7.46l19.83-6.68a11.89,11.89,0,0,0,7.46-15.06L281.51,235.57a11.88,11.88,0,0,0-15.05-7.46L119.62,277.64A11.88,11.88,0,0,0,112.16,292.7Z"></path></g><g id="arrow2"><path class="cls-3" d="M168.27,179.46,175,199.28a11.88,11.88,0,0,0,15,7.46l104.5-35.25A11.88,11.88,0,0,1,309.57,179l35.25,104.49a11.88,11.88,0,0,0,15.05,7.46l19.83-6.68a11.9,11.9,0,0,0,7.46-15.06L337.62,122.33a11.88,11.88,0,0,0-15.05-7.46L175.73,164.4A11.88,11.88,0,0,0,168.27,179.46Z"></path></g><g id="arrow3"><path class="cls-4" d="M443.26,155.92,393.73,9.09a11.88,11.88,0,0,0-15.06-7.46L271.33,37.84,231.84,51.16a11.88,11.88,0,0,0-7.46,15.06l3.4,10.08a174.84,174.84,0,0,1,17.63,12,11.75,11.75,0,0,0,10.94,1.77L300.08,75.3l50.54-17a11.87,11.87,0,0,1,15.05,7.46L400.93,170.2A11.87,11.87,0,0,0,416,177.66L435.81,171A11.88,11.88,0,0,0,443.26,155.92Z"></path></g></svg><span>guidotorresmx</span></a><div class="nav-topic" aria-hidden="true"><div class="is-full-height" id="postTopic"><!--p.is-full-height.is-flex-shrink-0.is-flex.is-align-items-center.is-justify-content-center= title--><!--p.is-full-height.is-flex-shrink-0.is-flex.is-align-items-center.is-justify-content-center= __('click_back_to_the_top')--></div></div><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu"><span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span></button><ul class="nav-links" id="nav-menu"><li><a class="nav-link is-active" href="/blog/" aria-current="page">Blog</a></li><li><a class="nav-link" href="/blog/about/">About</a></li><li><a class="nav-link" href="/resume">Resume</a></li><li><a class="nav-link" href="/landing/">Demo</a></li><li><a class="nav-link" href="/video/">Video</a></li></ul></div></nav><main><main class="container is-max-widescreen content section post-page pt-4 px-4"><div class="columns is-flex-desktop is-justify-content-center is-flex-direction-row-reverse"><div class="column is-3 is-hidden-mobile"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Formula-vs-Cask-in-Homebrew"><span class="toc-text">Formula vs. Cask in Homebrew</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-Set-Up-Your-Homebrew-Tap"><span class="toc-text">1. Set Up Your Homebrew Tap</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-Compute-the-Release-sha256"><span class="toc-text">2. Compute the Release sha256</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-Complete-Formula-quarto-rb-Example"><span class="toc-text">3. Complete Formula&#x2F;quarto.rb Example</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-Test-Audit-and-Publish-Locally"><span class="toc-text">4. Test, Audit, and Publish Locally</span></a></li></ol></div><div class="column is-9"><header class="my-4"><a href="/blog/tags/homebrew"><i class="tag post-item-tag">homebrew</i></a><a href="/blog/tags/quarto"><i class="tag post-item-tag">quarto</i></a><a href="/blog/tags/macos"><i class="tag post-item-tag">macos</i></a><a href="/blog/tags/linux"><i class="tag post-item-tag">linux</i></a><a href="/blog/tags/cli"><i class="tag post-item-tag">cli</i></a></header><h1 class="mt-0 mb-1 is-family-serif" id="postTitle">How to Create a Homebrew Formula (with a Quarto Formula Example)</h1><time class="has-text-grey" datetime="2026-12-10T03:15:00.000Z">2026-12-09</time><article class="mt-2 post-content"><p>In <a href="/blog/2026/12/10/quarto-with-typst-intro/">Part 1 of the Quarto + Typst series</a>, we saw that <strong>Typst</strong> has an official Homebrew <strong>formula</strong> (<code>brew install typst</code>), whereas <strong>Quarto</strong> is only distributed in Homebrew as a <strong>cask</strong> (<code>brew install --cask quarto</code>).</p>
+<p>If you want to distribute your own CLI tool via Homebrew — or package a tool like Quarto as a <strong>custom Homebrew Formula</strong> for both macOS and Linux inside your own <strong>tap</strong> — here is how to build one from scratch.</p>
+<hr>
+<h2 id="Formula-vs-Cask-in-Homebrew"><a href="#Formula-vs-Cask-in-Homebrew" class="headerlink" title="Formula vs. Cask in Homebrew"></a>Formula vs. Cask in Homebrew</h2><ul>
+<li><strong>Formula (<code>Formula/&lt;name&gt;.rb</code>):</strong> A Ruby class inheriting from <code>Formula</code> that installs CLI tools/libraries into Homebrew’s <code>Cellar</code> (<code>/opt/homebrew/Cellar</code> or <code>/home/linuxbrew/.linuxbrew/Cellar</code>) and links binaries into <code>bin/</code>. Works on <strong>macOS and Linux</strong>.</li>
+<li><strong>Cask (<code>Casks/&lt;name&gt;.rb</code>):</strong> Installs prebuilt macOS GUI apps or <code>.pkg</code>/<code>.dmg</code> bundles (macOS-only).</li>
+</ul>
+<hr>
+<h2 id="1-Set-Up-Your-Homebrew-Tap"><a href="#1-Set-Up-Your-Homebrew-Tap" class="headerlink" title="1. Set Up Your Homebrew Tap"></a>1. Set Up Your Homebrew Tap</h2><p>Homebrew taps are plain GitHub repositories named <code>homebrew-&lt;tapname&gt;</code> (for example, <code>github.com/guidotorresmx/homebrew-tap</code>). Users can then install formulas from it with:</p>
+<pre><code class="bash">brew tap guidotorresmx/tap
+brew install quarto
+</code></pre>
+<p>Create the repo structure locally:</p>
+<pre><code class="bash">mkdir -p homebrew-tap/Formula
+cd homebrew-tap
+git init
+</code></pre>
+<p><em>(You can also scaffold a template formula directly with <code>brew create &lt;tarball-url&gt;</code>.)</em></p>
+<hr>
+<h2 id="2-Compute-the-Release-sha256"><a href="#2-Compute-the-Release-sha256" class="headerlink" title="2. Compute the Release sha256"></a>2. Compute the Release <code>sha256</code></h2><p>Homebrew verifies every download against its SHA-256 checksum. Grab the checksum for the release tarballs (here using Quarto <code>v1.11.9</code> from <code>quarto-dev/quarto-cli</code>):</p>
+<pre><code class="bash">curl -sL https://github.com/quarto-dev/quarto-cli/releases/download/v1.11.9/quarto-1.11.9-macos.tar.gz | shasum -a 256
+curl -sL https://github.com/quarto-dev/quarto-cli/releases/download/v1.11.9/quarto-1.11.9-linux-amd64.tar.gz | shasum -a 256
+curl -sL https://github.com/quarto-dev/quarto-cli/releases/download/v1.11.9/quarto-1.11.9-linux-arm64.tar.gz | shasum -a 256
+</code></pre>
+<hr>
+<h2 id="3-Complete-Formula-quarto-rb-Example"><a href="#3-Complete-Formula-quarto-rb-Example" class="headerlink" title="3. Complete Formula/quarto.rb Example"></a>3. Complete <code>Formula/quarto.rb</code> Example</h2><p>Save this as <code>Formula/quarto.rb</code>. Notice how it:</p>
+<ul>
+<li>Supports <strong>macOS</strong> (<code>on_macos</code>) and <strong>Linux x86_64 / ARM64</strong> (<code>on_linux</code>)</li>
+<li>Installs the full self-contained bundle into <code>libexec</code> (so Quarto’s bundled Deno, Pandoc, and Typst stay isolated)</li>
+<li>Exposes <code>quarto</code> in Homebrew’s <code>bin/</code> via <code>bin.install_symlink</code></li>
+<li>Includes a real <code>test do</code> block that verifies <code>quarto --version</code> and renders a <code>.qmd</code> file</li>
+</ul>
+<pre><code class="ruby">class Quarto &lt; Formula
+  desc "Open-source scientific and technical publishing system"
+  homepage "https://quarto.org/"
+  version "1.11.9"
+  license "GPL-2.0-or-later"
+
+  on_macos do
+    url "https://github.com/quarto-dev/quarto-cli/releases/download/v#{version}/quarto-#{version}-macos.tar.gz"
+    sha256 "REPLACE_WITH_MACOS_SHA256"
+  end
+
+  on_linux do
+    on_intel do
+      url "https://github.com/quarto-dev/quarto-cli/releases/download/v#{version}/quarto-#{version}-linux-amd64.tar.gz"
+      sha256 "REPLACE_WITH_LINUX_AMD64_SHA256"
+    end
+
+    on_arm do
+      url "https://github.com/quarto-dev/quarto-cli/releases/download/v#{version}/quarto-#{version}-linux-arm64.tar.gz"
+      sha256 "REPLACE_WITH_LINUX_ARM64_SHA256"
+    end
+  end
+
+  def install
+    libexec.install Dir["*"]
+    bin.install_symlink libexec/"bin/quarto"
+  end
+
+  test do
+    assert_match version.to_s, shell_output("#{bin}/quarto --version")
+
+    (testpath/"hello.qmd").write &lt;&lt;~EOS
+      ---
+      title: "Homebrew Test"
+      format: html
+      ---
+      Hello from Quarto.
+    EOS
+
+    system bin/"quarto", "render", "hello.qmd"
+    assert_predicate testpath/"hello.html", :exist?
+  end
+end
+</code></pre>
+<hr>
+<h2 id="4-Test-Audit-and-Publish-Locally"><a href="#4-Test-Audit-and-Publish-Locally" class="headerlink" title="4. Test, Audit, and Publish Locally"></a>4. Test, Audit, and Publish Locally</h2><p>Before pushing your tap to GitHub, validate the formula on your machine:</p>
+<pre><code class="bash"># Install directly from your local formula file
+brew install --build-from-source ./Formula/quarto.rb
+
+# Run the `test do` block
+brew test quarto
+
+# Check Homebrew style &amp; lint rules
+brew audit --strict ./Formula/quarto.rb
+</code></pre>
+<p>Once <code>brew test</code> and <code>brew audit</code> pass, commit and push <code>homebrew-tap</code> to GitHub:</p>
+<pre><code class="bash">git add Formula/quarto.rb
+git commit -m "Add quarto 1.11.9 formula"
+git push -u origin main
+</code></pre>
+<p>Now anyone (on macOS or Linux) can install it with:</p>
+<pre><code class="bash">brew install guidotorresmx/tap/quarto
+</code></pre>
+</article><section class="jump-container is-flex is-justify-content-space-between my-6"><!-- em is empty placeholder--><em></em><a class="button is-default" href="/blog/2026/12/10/quarto-typst-part-3-templates-and-automation/" title="Quarto + Typst (Part 3): Custom Format Extensions, Projects, and CI/CD Automation"><span class="has-text-weight-semibold">Next: Quarto + Typst (Part 3): Custom Format Extensions, Projects, and CI/CD Automation</span><i class="iconfont icon-next ml-2 has-text-grey"></i></a></section><article class="mt-6 comment-container"><script async repo="guidotorresmx" src="https://utteranc.es/client.js" issue-term="pathname" theme="preferred-color-scheme"></script></article></div></div></main></main><footer class="site-footer is-flex is-flex-direction-column is-align-items-center is-flex-shrink-0"><section class="sns-container"><a class="button is-dark no-hover" title="twitter" target="_blank" rel="noopener nofollow" href="//twitter.com/guidotorresmx"><i class="fa fa-brands fa-twitter icon is-flex"></i></a><a class="button is-dark no-hover" title="github" target="_blank" rel="noopener nofollow" href="//github.com/guidotorresmx"><i class="fa fa-brands fa-github icon is-flex"></i></a><a class="button is-dark no-hover" title="instagram" target="_blank" rel="noopener nofollow" href="//www.instagram.com/guidotorresmx"><i class="fa fa-brands fa-instagram icon is-flex"></i></a><a class="button is-dark no-hover" title="linkedin" target="_blank" rel="noopener nofollow" href="//www.linkedin.com/in/guidotorresmx"><i class="fa fa-brands fa-linkedin icon is-flex"></i></a><a class="button is-dark no-hover" title="facebook" target="_blank" rel="noopener nofollow" href="//www.facebook.com/guidotorresmx"><i class="fa fa-brands fa-facebook icon is-flex"></i></a><a class="button is-dark no-hover" title="mail" target="_blank" rel="noopener nofollow" href="mailto:marco@guidotorres.mx"><i class="fa fa-solid fa-envelope-open icon is-flex"></i></a><a class="button is-dark no-hover" title="telegram" target="_blank" rel="noopener nofollow" href="//t.me/guidotorresmx"><i class="fa fa-brands fa-telegram icon is-flex"></i></a></section><p class="footer-copy has-text-centered">guidotorresmx · Created by <a href="https://github.com/guidotorresmx" target="_blank" rel="noopener noreferrer">@guidotorresmx</a>. Source code at <a href="https://github.com/guidotorresmx/blog" target="_blank" rel="noopener noreferrer">@guidotorresmx/blog</a>. Built with Hexo, Pug &amp; Sass.</p></footer><script async defer src="https://buttons.github.io/buttons.js"></script><script src="/blog/js/post.js"></script></body></html>

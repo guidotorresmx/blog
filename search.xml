@@ -4,6 +4,41 @@
   
     
     <entry>
+      <title>How to Create a Homebrew Formula (with a Quarto Formula Example)</title>
+      <link href="/blog/2026/12/10/homebrew-formula-with-quarto-example/"/>
+      <url>/blog/2026/12/10/homebrew-formula-with-quarto-example/</url>
+      
+        <content type="html"><![CDATA[<p>In <a href="/blog/2026/12/10/quarto-with-typst-intro/">Part 1 of the Quarto + Typst series</a>, we saw that <strong>Typst</strong> has an official Homebrew <strong>formula</strong> (<code>brew install typst</code>), whereas <strong>Quarto</strong> is only distributed in Homebrew as a <strong>cask</strong> (<code>brew install --cask quarto</code>).</p><p>If you want to distribute your own CLI tool via Homebrew — or package a tool like Quarto as a <strong>custom Homebrew Formula</strong> for both macOS and Linux inside your own <strong>tap</strong> — here is how to build one from scratch.</p><hr><h2 id="Formula-vs-Cask-in-Homebrew"><a href="#Formula-vs-Cask-in-Homebrew" class="headerlink" title="Formula vs. Cask in Homebrew"></a>Formula vs. Cask in Homebrew</h2><ul><li><strong>Formula (<code>Formula/&lt;name&gt;.rb</code>):</strong> A Ruby class inheriting from <code>Formula</code> that installs CLI tools/libraries into Homebrew’s <code>Cellar</code> (<code>/opt/homebrew/Cellar</code> or <code>/home/linuxbrew/.linuxbrew/Cellar</code>) and links binaries into <code>bin/</code>. Works on <strong>macOS and Linux</strong>.</li><li><strong>Cask (<code>Casks/&lt;name&gt;.rb</code>):</strong> Installs prebuilt macOS GUI apps or <code>.pkg</code>/<code>.dmg</code> bundles (macOS-only).</li></ul><hr><h2 id="1-Set-Up-Your-Homebrew-Tap"><a href="#1-Set-Up-Your-Homebrew-Tap" class="headerlink" title="1. Set Up Your Homebrew Tap"></a>1. Set Up Your Homebrew Tap</h2><p>Homebrew taps are plain GitHub repositories named <code>homebrew-&lt;tapname&gt;</code> (for example, <code>github.com/guidotorresmx/homebrew-tap</code>). Users can then install formulas from it with:</p><pre><code class="bash">brew tap guidotorresmx/tapbrew install quarto</code></pre><p>Create the repo structure locally:</p><pre><code class="bash">mkdir -p homebrew-tap/Formulacd homebrew-tapgit init</code></pre><p><em>(You can also scaffold a template formula directly with <code>brew create &lt;tarball-url&gt;</code>.)</em></p><hr><h2 id="2-Compute-the-Release-sha256"><a href="#2-Compute-the-Release-sha256" class="headerlink" title="2. Compute the Release sha256"></a>2. Compute the Release <code>sha256</code></h2><p>Homebrew verifies every download against its SHA-256 checksum. Grab the checksum for the release tarballs (here using Quarto <code>v1.11.9</code> from <code>quarto-dev/quarto-cli</code>):</p><pre><code class="bash">curl -sL https://github.com/quarto-dev/quarto-cli/releases/download/v1.11.9/quarto-1.11.9-macos.tar.gz | shasum -a 256curl -sL https://github.com/quarto-dev/quarto-cli/releases/download/v1.11.9/quarto-1.11.9-linux-amd64.tar.gz | shasum -a 256curl -sL https://github.com/quarto-dev/quarto-cli/releases/download/v1.11.9/quarto-1.11.9-linux-arm64.tar.gz | shasum -a 256</code></pre><hr><h2 id="3-Complete-Formula-quarto-rb-Example"><a href="#3-Complete-Formula-quarto-rb-Example" class="headerlink" title="3. Complete Formula/quarto.rb Example"></a>3. Complete <code>Formula/quarto.rb</code> Example</h2><p>Save this as <code>Formula/quarto.rb</code>. Notice how it:</p><ul><li>Supports <strong>macOS</strong> (<code>on_macos</code>) and <strong>Linux x86_64 / ARM64</strong> (<code>on_linux</code>)</li><li>Installs the full self-contained bundle into <code>libexec</code> (so Quarto’s bundled Deno, Pandoc, and Typst stay isolated)</li><li>Exposes <code>quarto</code> in Homebrew’s <code>bin/</code> via <code>bin.install_symlink</code></li><li>Includes a real <code>test do</code> block that verifies <code>quarto --version</code> and renders a <code>.qmd</code> file</li></ul><pre><code class="ruby">class Quarto &lt; Formula  desc "Open-source scientific and technical publishing system"  homepage "https://quarto.org/"  version "1.11.9"  license "GPL-2.0-or-later"  on_macos do    url "https://github.com/quarto-dev/quarto-cli/releases/download/v#{version}/quarto-#{version}-macos.tar.gz"    sha256 "REPLACE_WITH_MACOS_SHA256"  end  on_linux do    on_intel do      url "https://github.com/quarto-dev/quarto-cli/releases/download/v#{version}/quarto-#{version}-linux-amd64.tar.gz"      sha256 "REPLACE_WITH_LINUX_AMD64_SHA256"    end    on_arm do      url "https://github.com/quarto-dev/quarto-cli/releases/download/v#{version}/quarto-#{version}-linux-arm64.tar.gz"      sha256 "REPLACE_WITH_LINUX_ARM64_SHA256"    end  end  def install    libexec.install Dir["*"]    bin.install_symlink libexec/"bin/quarto"  end  test do    assert_match version.to_s, shell_output("#{bin}/quarto --version")    (testpath/"hello.qmd").write &lt;&lt;~EOS      ---      title: "Homebrew Test"      format: html      ---      Hello from Quarto.    EOS    system bin/"quarto", "render", "hello.qmd"    assert_predicate testpath/"hello.html", :exist?  endend</code></pre><hr><h2 id="4-Test-Audit-and-Publish-Locally"><a href="#4-Test-Audit-and-Publish-Locally" class="headerlink" title="4. Test, Audit, and Publish Locally"></a>4. Test, Audit, and Publish Locally</h2><p>Before pushing your tap to GitHub, validate the formula on your machine:</p><pre><code class="bash"># Install directly from your local formula filebrew install --build-from-source ./Formula/quarto.rb# Run the `test do` blockbrew test quarto# Check Homebrew style &amp; lint rulesbrew audit --strict ./Formula/quarto.rb</code></pre><p>Once <code>brew test</code> and <code>brew audit</code> pass, commit and push <code>homebrew-tap</code> to GitHub:</p><pre><code class="bash">git add Formula/quarto.rbgit commit -m "Add quarto 1.11.9 formula"git push -u origin main</code></pre><p>Now anyone (on macOS or Linux) can install it with:</p><pre><code class="bash">brew install guidotorresmx/tap/quarto</code></pre>]]></content>
+      
+      
+      <categories>
+          
+          <category> tools </category>
+          
+          <category> devops </category>
+          
+      </categories>
+      
+      
+        <tags>
+            
+            <tag> homebrew </tag>
+            
+            <tag> quarto </tag>
+            
+            <tag> macos </tag>
+            
+            <tag> linux </tag>
+            
+            <tag> cli </tag>
+            
+        </tags>
+      
+    </entry>
+    
+    
+    
+    <entry>
       <title>Quarto + Typst (Part 3): Custom Format Extensions, Projects, and CI/CD Automation</title>
       <link href="/blog/2026/12/10/quarto-typst-part-3-templates-and-automation/"/>
       <url>/blog/2026/12/10/quarto-typst-part-3-templates-and-automation/</url>
@@ -127,11 +162,11 @@
       
         <tags>
             
+            <tag> linux </tag>
+            
             <tag> unikernel </tag>
             
             <tag> cloud </tag>
-            
-            <tag> linux </tag>
             
             <tag> virtualization </tag>
             
@@ -553,11 +588,11 @@
     
     
     <entry>
-      <title>Internationalization (i18n)</title>
-      <link href="/blog/2021/11/02/internationalization/"/>
-      <url>/blog/2021/11/02/internationalization/</url>
+      <title>Migration</title>
+      <link href="/blog/2021/11/02/migration/"/>
+      <url>/blog/2021/11/02/migration/</url>
       
-        <content type="html"><![CDATA[<p>You can use internationalization to present your site in different languages. The default language is set by modifying the <code>language</code> setting in <code>_config.yml</code>. You can also set multiple languages and modify the order of default languages.</p><pre><code class="yaml">language: zh-twlanguage:- zh-tw- en</code></pre><h3 id="Language-Files"><a href="#Language-Files" class="headerlink" title="Language Files"></a>Language Files</h3><p>Language files can be YAML or JSON files. You should put them into the <code>languages</code> folder in the theme. There is support for the <a href="https://github.com/alexei/sprintf.js">printf format</a> in language files.</p><h3 id="Templates"><a href="#Templates" class="headerlink" title="Templates"></a>Templates</h3><p>Use <code>__</code> or <code>_p</code> helpers in templates to get the translated strings. The former is for normal usage and the latter is for plural strings. For example:</p><pre><code class="yaml">index:  title: Home  add: Add  video:    zero: No videos    one: One video    other: %d videos</code></pre><pre><code class="js">&lt;%= __('index.title') %&gt;// Home&lt;%= _p('index.video', 3) %&gt;// 3 videos</code></pre><h3 id="Path"><a href="#Path" class="headerlink" title="Path"></a>Path</h3><p>You can set the language of pages in front-matter, or modify the <code>i18n_dir</code> setting in <code>_config.yml</code> to enable automatic detection by Hexo.</p><pre><code class="yaml">i18n_dir: :lang</code></pre><p>The default value of <code>i18n_dir</code> setting is <code>:lang</code>, which means that Hexo will detect the language within the first segment of URL. For example:</p><pre><code class="plain">/index.html =&gt; en/archives/index.html =&gt; en/zh-tw/index.html =&gt; zh-tw</code></pre><p>The string will only be served as a language when the language file exists. So <code>archives</code> in <code>/archives/index.html</code> (example 2) will not get served as a language.</p>]]></content>
+        <content type="html"><![CDATA[<h2 id="RSS"><a href="#RSS" class="headerlink" title="RSS"></a>RSS</h2><p>First, install the <code>hexo-migrator-rss</code> plugin.</p><pre><code class="bash">$ npm install hexo-migrator-rss --save</code></pre><p>Once the plugin is installed, run the following command to migrate all posts from RSS. <code>source</code> can be a file path or URL.</p><pre><code class="bash">$ hexo migrate rss &lt;source&gt;</code></pre><h2 id="Jekyll"><a href="#Jekyll" class="headerlink" title="Jekyll"></a>Jekyll</h2><p>Move all files in the Jekyll <code>_posts</code> folder to the <code>source/_posts</code> folder.</p><p>Modify the <code>new_post_name</code> setting in <code>_config.yml</code>:</p><pre><code class="yaml">new_post_name: :year-:month-:day-:title.md</code></pre><h2 id="Octopress"><a href="#Octopress" class="headerlink" title="Octopress"></a>Octopress</h2><p>Move all files in the Octopress <code>source/_posts</code> folder to <code>source/_posts</code></p><p>Modify the <code>new_post_name</code> setting in <code>_config.yml</code>:</p><pre><code class="yaml">new_post_name: :year-:month-:day-:title.md</code></pre><h2 id="WordPress"><a href="#WordPress" class="headerlink" title="WordPress"></a>WordPress</h2><p>First, install the <code>hexo-migrator-wordpress</code> plugin.</p><pre><code class="bash">$ npm install hexo-migrator-wordpress --save</code></pre><p>Export your WordPress site by going to “Tools” → “Export” → “WordPress” in the WordPress dashboard (see the <a href="http://en.support.wordpress.com/export/">WordPress support page</a> for more details).</p><p>Now run:</p><pre><code class="bash">$ hexo migrate wordpress &lt;source&gt;</code></pre><p>Where <code>source</code> is the file path or URL to the WordPress export file.</p><h2 id="Joomla"><a href="#Joomla" class="headerlink" title="Joomla"></a>Joomla</h2><p>First, install the <code>hexo-migrator-joomla</code> plugin.</p><pre><code class="bash">$ npm install hexo-migrator-joomla --save</code></pre><p>Export your Joomla articles using the <a href="http://extensions.joomla.org/extensions/migration-a-conversion/data-import-a-export/12816?qh=YToxOntpOjA7czo1OiJqMnhtbCI7fQ==">J2XML</a> component.</p><p>Now run:</p><pre><code class="bash">$ hexo migrate joomla &lt;source&gt;</code></pre><p>Where <code>source</code> is the file path or URL to the Joomla export file.</p>]]></content>
       
       
       <categories>
@@ -584,11 +619,11 @@
     
     
     <entry>
-      <title>Migration</title>
-      <link href="/blog/2021/11/02/migration/"/>
-      <url>/blog/2021/11/02/migration/</url>
+      <title>Internationalization (i18n)</title>
+      <link href="/blog/2021/11/02/internationalization/"/>
+      <url>/blog/2021/11/02/internationalization/</url>
       
-        <content type="html"><![CDATA[<h2 id="RSS"><a href="#RSS" class="headerlink" title="RSS"></a>RSS</h2><p>First, install the <code>hexo-migrator-rss</code> plugin.</p><pre><code class="bash">$ npm install hexo-migrator-rss --save</code></pre><p>Once the plugin is installed, run the following command to migrate all posts from RSS. <code>source</code> can be a file path or URL.</p><pre><code class="bash">$ hexo migrate rss &lt;source&gt;</code></pre><h2 id="Jekyll"><a href="#Jekyll" class="headerlink" title="Jekyll"></a>Jekyll</h2><p>Move all files in the Jekyll <code>_posts</code> folder to the <code>source/_posts</code> folder.</p><p>Modify the <code>new_post_name</code> setting in <code>_config.yml</code>:</p><pre><code class="yaml">new_post_name: :year-:month-:day-:title.md</code></pre><h2 id="Octopress"><a href="#Octopress" class="headerlink" title="Octopress"></a>Octopress</h2><p>Move all files in the Octopress <code>source/_posts</code> folder to <code>source/_posts</code></p><p>Modify the <code>new_post_name</code> setting in <code>_config.yml</code>:</p><pre><code class="yaml">new_post_name: :year-:month-:day-:title.md</code></pre><h2 id="WordPress"><a href="#WordPress" class="headerlink" title="WordPress"></a>WordPress</h2><p>First, install the <code>hexo-migrator-wordpress</code> plugin.</p><pre><code class="bash">$ npm install hexo-migrator-wordpress --save</code></pre><p>Export your WordPress site by going to “Tools” → “Export” → “WordPress” in the WordPress dashboard (see the <a href="http://en.support.wordpress.com/export/">WordPress support page</a> for more details).</p><p>Now run:</p><pre><code class="bash">$ hexo migrate wordpress &lt;source&gt;</code></pre><p>Where <code>source</code> is the file path or URL to the WordPress export file.</p><h2 id="Joomla"><a href="#Joomla" class="headerlink" title="Joomla"></a>Joomla</h2><p>First, install the <code>hexo-migrator-joomla</code> plugin.</p><pre><code class="bash">$ npm install hexo-migrator-joomla --save</code></pre><p>Export your Joomla articles using the <a href="http://extensions.joomla.org/extensions/migration-a-conversion/data-import-a-export/12816?qh=YToxOntpOjA7czo1OiJqMnhtbCI7fQ==">J2XML</a> component.</p><p>Now run:</p><pre><code class="bash">$ hexo migrate joomla &lt;source&gt;</code></pre><p>Where <code>source</code> is the file path or URL to the Joomla export file.</p>]]></content>
+        <content type="html"><![CDATA[<p>You can use internationalization to present your site in different languages. The default language is set by modifying the <code>language</code> setting in <code>_config.yml</code>. You can also set multiple languages and modify the order of default languages.</p><pre><code class="yaml">language: zh-twlanguage:- zh-tw- en</code></pre><h3 id="Language-Files"><a href="#Language-Files" class="headerlink" title="Language Files"></a>Language Files</h3><p>Language files can be YAML or JSON files. You should put them into the <code>languages</code> folder in the theme. There is support for the <a href="https://github.com/alexei/sprintf.js">printf format</a> in language files.</p><h3 id="Templates"><a href="#Templates" class="headerlink" title="Templates"></a>Templates</h3><p>Use <code>__</code> or <code>_p</code> helpers in templates to get the translated strings. The former is for normal usage and the latter is for plural strings. For example:</p><pre><code class="yaml">index:  title: Home  add: Add  video:    zero: No videos    one: One video    other: %d videos</code></pre><pre><code class="js">&lt;%= __('index.title') %&gt;// Home&lt;%= _p('index.video', 3) %&gt;// 3 videos</code></pre><h3 id="Path"><a href="#Path" class="headerlink" title="Path"></a>Path</h3><p>You can set the language of pages in front-matter, or modify the <code>i18n_dir</code> setting in <code>_config.yml</code> to enable automatic detection by Hexo.</p><pre><code class="yaml">i18n_dir: :lang</code></pre><p>The default value of <code>i18n_dir</code> setting is <code>:lang</code>, which means that Hexo will detect the language within the first segment of URL. For example:</p><pre><code class="plain">/index.html =&gt; en/archives/index.html =&gt; en/zh-tw/index.html =&gt; zh-tw</code></pre><p>The string will only be served as a language when the language file exists. So <code>archives</code> in <code>/archives/index.html</code> (example 2) will not get served as a language.</p>]]></content>
       
       
       <categories>
