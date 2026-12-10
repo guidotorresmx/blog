@@ -1,5 +1,5 @@
 ---
-title: "Getting Started with Quarto and Typst: Fast, Modern PDFs Without LaTeX"
+title: "Quarto + Typst (Part 1): Installation, Setup, and Your First PDF"
 date: 2026-12-09 21:50:00
 tags:
   - quarto
@@ -16,6 +16,11 @@ If you have ever built technical reports, notes, or papers with Markdown, you ha
 
 **Quarto** paired with **Typst** solves that cleanly. Quarto gives you reproducible Markdown documents with executable code blocks (Python, R, Julia, Observable), and **Typst** compiles them into crisp, publication-ready PDFs in **milliseconds** — with zero LaTeX installation required.
 
+> **Series Index:**
+> - **Part 1 (this post):** Installation (Windows, macOS Homebrew, Linux), setup, and your first PDF
+> - [Part 2: Styling, Parameterized Reports, Python/R Data Pipelines, and Cross-References](/blog/2026/12/10/quarto-typst-part-2-styling-and-code/)
+> - [Part 3: Custom Typst Format Extensions, Multi-Document Projects, and GitHub Actions CI/CD](/blog/2026/12/10/quarto-typst-part-3-templates-and-automation/)
+
 ## Why Quarto + Typst?
 
 - **Zero extra runtime setup:** Quarto bundles the Typst CLI out of the box — no TeX Live or TinyTeX needed.
@@ -25,20 +30,29 @@ If you have ever built technical reports, notes, or papers with Markdown, you ha
 
 ---
 
-## 1. Install Quarto
+## 1. Install Quarto (and Homebrew Formula vs. Cask)
 
-Install the Quarto CLI for your OS:
+### macOS (Homebrew)
+
+There is **no Homebrew formula** for `quarto` — it is published as a **Homebrew Cask** (`quarto` cask). Meanwhile, standalone `typst` **is** an official **Homebrew Formula**:
+
+```bash
+# Install Quarto (includes bundled Typst engine) via Homebrew Cask
+brew install --cask quarto
+
+# (Optional) Install standalone Typst CLI via Homebrew Formula
+brew install typst
+```
+
+*(Using `--cask` for Quarto is required because `brew install quarto` without `--cask` will not find a core formula.)*
 
 ### Windows (`winget`)
 
 ```powershell
 winget install Posit.Quarto
-```
 
-### macOS (Homebrew)
-
-```bash
-brew install --cask quarto
+# Optional standalone Typst CLI
+winget install typst
 ```
 
 ### Linux (Ubuntu / Debian)
@@ -48,13 +62,7 @@ wget https://quarto.org/download/latest/quarto-linux-amd64.deb
 sudo apt install ./quarto-linux-amd64.deb
 ```
 
-*(Optional)* If you also want the standalone `typst` CLI outside Quarto:
-
-```bash
-# Windows: winget install typst
-# macOS:   brew install typst
-# Rust:    cargo install typst-cli
-```
+*(Optional standalone Typst on Linux via Cargo: `cargo install typst-cli`, or grab the prebuilt binary from Typst's GitHub Releases.)*
 
 ### Verify the Installation
 
@@ -120,48 +128,6 @@ Every time you save `report.qmd`, Quarto re-renders the PDF almost instantaneous
 
 ---
 
-## 4. Embedding Executable Code & Raw Typst
+## Next Up
 
-Because it is still Quarto, you can mix executable Python (or R) blocks with Typst styling:
-
-````markdown
-```{python}
-#| echo: false
-passed = 148
-total = 150
-print(f"Executed {total} test cases ({passed / total:.1%} pass rate).")
-```
-````
-
-When you need custom Typst layout (like a colored callout box or multi-column block), wrap it in a raw `{=typst}` fence:
-
-````markdown
-```{=typst}
-#rect(
-  fill: rgb("#f3f0ff"),
-  stroke: rgb("#7047f5"),
-  inset: 10pt,
-  radius: 4pt,
-)[
-  *Tip:* Typst syntax inside raw blocks passes straight to the Typst engine.
-]
-```
-````
-
----
-
-## 5. Using Community Typst Templates
-
-Quarto makes it easy to start from pre-built Typst templates (such as IEEE papers, posters, or letters):
-
-```bash
-quarto use template quarto-ext/typst-templates/ieee
-```
-
-Or scaffold your own reusable Typst format extension with:
-
-```bash
-quarto create extension format
-```
-
-Select `typst` as the base format when prompted, and you can share consistent PDF styling across all your projects.
+In **[Part 2](/blog/2026/12/10/quarto-typst-part-2-styling-and-code/)**, we move beyond basic Markdown: multi-column Typst layouts, custom headers/footers, parameterized reports (`-P`), executable Python charts, and cross-references (`@fig-...`, `@tbl-...`, BibTeX citations).
