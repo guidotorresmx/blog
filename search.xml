@@ -4,6 +4,41 @@
   
     
     <entry>
+      <title>Getting Started with Quarto and Typst: Fast, Modern PDFs Without LaTeX</title>
+      <link href="/blog/2026/12/10/quarto-with-typst-intro/"/>
+      <url>/blog/2026/12/10/quarto-with-typst-intro/</url>
+      
+        <content type="html"><![CDATA[<p>If you have ever built technical reports, notes, or papers with Markdown, you have probably hit the classic bottleneck: <strong>LaTeX</strong>. Installing a full TeX distribution takes gigabytes of disk space, and compiling a medium-sized document can take several seconds (or fail with cryptic macro errors).</p><p><strong>Quarto</strong> paired with <strong>Typst</strong> solves that cleanly. Quarto gives you reproducible Markdown documents with executable code blocks (Python, R, Julia, Observable), and <strong>Typst</strong> compiles them into crisp, publication-ready PDFs in <strong>milliseconds</strong> — with zero LaTeX installation required.</p><h2 id="Why-Quarto-Typst"><a href="#Why-Quarto-Typst" class="headerlink" title="Why Quarto + Typst?"></a>Why Quarto + Typst?</h2><ul><li><strong>Zero extra runtime setup:</strong> Quarto bundles the Typst CLI out of the box — no TeX Live or TinyTeX needed.</li><li><strong>Instant builds:</strong> Typst compiles incrementally in milliseconds, making <code>quarto preview</code> feel like live-reloading a web page.</li><li><strong>Readable styling:</strong> Instead of dense LaTeX preambles, you configure margins, fonts, and numbering right in YAML (or clean Typst syntax).</li><li><strong>Code + prose together:</strong> Embed Python or R code chunks whose tables, plots, and outputs render straight into the PDF.</li></ul><hr><h2 id="1-Install-Quarto"><a href="#1-Install-Quarto" class="headerlink" title="1. Install Quarto"></a>1. Install Quarto</h2><p>Install the Quarto CLI for your OS:</p><h3 id="Windows-winget"><a href="#Windows-winget" class="headerlink" title="Windows (winget)"></a>Windows (<code>winget</code>)</h3><pre><code class="powershell">winget install Posit.Quarto</code></pre><h3 id="macOS-Homebrew"><a href="#macOS-Homebrew" class="headerlink" title="macOS (Homebrew)"></a>macOS (Homebrew)</h3><pre><code class="bash">brew install --cask quarto</code></pre><h3 id="Linux-Ubuntu-x2F-Debian"><a href="#Linux-Ubuntu-x2F-Debian" class="headerlink" title="Linux (Ubuntu / Debian)"></a>Linux (Ubuntu / Debian)</h3><pre><code class="bash">wget https://quarto.org/download/latest/quarto-linux-amd64.debsudo apt install ./quarto-linux-amd64.deb</code></pre><p><em>(Optional)</em> If you also want the standalone <code>typst</code> CLI outside Quarto:</p><pre><code class="bash"># Windows: winget install typst# macOS:   brew install typst# Rust:    cargo install typst-cli</code></pre><h3 id="Verify-the-Installation"><a href="#Verify-the-Installation" class="headerlink" title="Verify the Installation"></a>Verify the Installation</h3><p>Open a new terminal and run:</p><pre><code class="bash">quarto --versionquarto check</code></pre><hr><h2 id="2-Create-Your-First-Quarto-Typst-Document"><a href="#2-Create-Your-First-Quarto-Typst-Document" class="headerlink" title="2. Create Your First Quarto + Typst Document"></a>2. Create Your First Quarto + Typst Document</h2><p>Create a file named <code>report.qmd</code> and set <code>format: typst</code> in the YAML front matter:</p><pre><code class="markdown">---title: "Test Automation Summary"author: "Marco Guido"date: todayformat:  typst:    toc: true    section-numbering: "1.1.a"    papersize: "us-letter"    margin:      x: 20mm      y: 22mm    mainfont: "Inter"    fontsize: "10.5pt"---## OverviewThis PDF was compiled with **Quarto** and **Typst**—no LaTeX required.## Key Metrics| Suite | Pass Rate | Duration || :--- | :--- | :--- || API Regression | 99.4% | 1m 42s || UI Smoke | 100% | 38s |</code></pre><hr><h2 id="3-Render-and-Live-Preview"><a href="#3-Render-and-Live-Preview" class="headerlink" title="3. Render and Live-Preview"></a>3. Render and Live-Preview</h2><p>Compile <code>report.qmd</code> into <code>report.pdf</code>:</p><pre><code class="bash">quarto render report.qmd</code></pre><p>Or start a live-reload preview while you edit:</p><pre><code class="bash">quarto preview report.qmd</code></pre><p>Every time you save <code>report.qmd</code>, Quarto re-renders the PDF almost instantaneously.</p><hr><h2 id="4-Embedding-Executable-Code-amp-Raw-Typst"><a href="#4-Embedding-Executable-Code-amp-Raw-Typst" class="headerlink" title="4. Embedding Executable Code &amp; Raw Typst"></a>4. Embedding Executable Code &amp; Raw Typst</h2><p>Because it is still Quarto, you can mix executable Python (or R) blocks with Typst styling:</p><pre><code class="markdown">```{python}#| echo: falsepassed = 148total = 150print(f"Executed {total} test cases ({passed / total:.1%} pass rate).")```</code></pre><p>When you need custom Typst layout (like a colored callout box or multi-column block), wrap it in a raw <code>{=typst}</code> fence:</p><pre><code class="markdown">```{=typst}#rect(  fill: rgb("#f3f0ff"),  stroke: rgb("#7047f5"),  inset: 10pt,  radius: 4pt,)[  *Tip:* Typst syntax inside raw blocks passes straight to the Typst engine.]```</code></pre><hr><h2 id="5-Using-Community-Typst-Templates"><a href="#5-Using-Community-Typst-Templates" class="headerlink" title="5. Using Community Typst Templates"></a>5. Using Community Typst Templates</h2><p>Quarto makes it easy to start from pre-built Typst templates (such as IEEE papers, posters, or letters):</p><pre><code class="bash">quarto use template quarto-ext/typst-templates/ieee</code></pre><p>Or scaffold your own reusable Typst format extension with:</p><pre><code class="bash">quarto create extension format</code></pre><p>Select <code>typst</code> as the base format when prompted, and you can share consistent PDF styling across all your projects.</p>]]></content>
+      
+      
+      <categories>
+          
+          <category> tools </category>
+          
+          <category> publishing </category>
+          
+      </categories>
+      
+      
+        <tags>
+            
+            <tag> quarto </tag>
+            
+            <tag> typst </tag>
+            
+            <tag> markdown </tag>
+            
+            <tag> pdf </tag>
+            
+            <tag> documentation </tag>
+            
+        </tags>
+      
+    </entry>
+    
+    
+    
+    <entry>
       <title>Unikernels: What They Are, How They Work, and an Interactive Demo</title>
       <link href="/blog/2026/12/02/unikernels-guia-y-demo/"/>
       <url>/blog/2026/12/02/unikernels-guia-y-demo/</url>
@@ -231,6 +266,37 @@
     
     
     <entry>
+      <title>Front-matter</title>
+      <link href="/blog/2021/11/02/front-matter/"/>
+      <url>/blog/2021/11/02/front-matter/</url>
+      
+        <content type="html"><![CDATA[<div class="video-container"><iframe src="https://www.youtube.com/embed/pfD6FCZdW4Q" frameborder="0" loading="lazy" allowfullscreen=""></iframe></div><p>Front-matter is a block of YAML or JSON at the beginning of the file that is used to configure settings for your writings. Front-matter is terminated by three dashes when written in YAML or three semicolons when written in JSON.</p><p><strong>YAML</strong></p><pre><code class="yaml">---title: Hello Worlddate: 2013/7/13 20:46:25---</code></pre><p><strong>JSON</strong></p><pre><code class="json">"title": "Hello World","date": "2013/7/13 20:46:25";;;</code></pre><h3 id="Settings-amp-Their-Default-Values"><a href="#Settings-amp-Their-Default-Values" class="headerlink" title="Settings &amp; Their Default Values"></a>Settings &amp; Their Default Values</h3><table><thead><tr><th>Setting</th><th>Description</th><th>Default</th></tr></thead><tbody><tr><td><code>layout</code></td><td>Layout</td><td><a href="/docs/configuration#Writing"><code>config.default_layout</code></a></td></tr><tr><td><code>title</code></td><td>Title</td><td>Filename (posts only)</td></tr><tr><td><code>date</code></td><td>Published date</td><td>File created date</td></tr><tr><td><code>updated</code></td><td>Updated date</td><td>File updated date</td></tr><tr><td><code>comments</code></td><td>Enables comment feature for the post</td><td>true</td></tr><tr><td><code>tags</code></td><td>Tags (Not available for pages)</td><td></td></tr><tr><td><code>categories</code></td><td>Categories (Not available for pages)</td><td></td></tr><tr><td><code>permalink</code></td><td>Overrides the default permalink of the post</td><td></td></tr><tr><td><code>excerpt</code></td><td>Page excerpt in plain text. Use <a href="/docs/tag-plugins#Post-Excerpt">this plugin</a> to format the text</td><td></td></tr><tr><td><code>disableNunjucks</code></td><td>Disable rendering of Nunjucks tag <code>{{ }}</code>/<code>{% %}</code> and <a href="/docs/tag-plugins">tag plugins</a> when enabled</td><td>false</td></tr><tr><td><code>lang</code></td><td>Set the language to override <a href="/docs/internationalization#Path">auto-detection</a></td><td>Inherited from <code>_config.yml</code></td></tr></tbody></table><h4 id="Layout"><a href="#Layout" class="headerlink" title="Layout"></a>Layout</h4><p>The default layout is <code>post</code>, in accordance to the value of <a href="/docs/configuration#Writing"><code>default_layout</code></a> setting in <code>_config.yml</code>. When the layout is disabled (<code>layout: false</code>) in an article, it will not be processed with a theme. However, it will still be rendered by any available renderer: if an article is written in Markdown and a Markdown renderer (like the default <a href="https://github.com/hexojs/hexo-renderer-marked">hexo-renderer-marked</a>) is installed, it will be rendered to HTML.</p><p><a href="/docs/tag-plugins">Tag plugins</a> are always processed regardless of layout, unless disabled by the <code>disableNunjucks</code> setting or <a href="/api/renderer#Disable-Nunjucks-tags">renderer</a>.</p><h4 id="Categories-amp-Tags"><a href="#Categories-amp-Tags" class="headerlink" title="Categories &amp; Tags"></a>Categories &amp; Tags</h4><p>Only posts support the use of categories and tags. Categories apply to posts in order, resulting in a hierarchy of classifications and sub-classifications. Tags are all defined on the same hierarchical level so the order in which they appear is not important.</p><p><strong>Example</strong></p><pre><code class="yaml">categories:- Sports- Baseballtags:- Injury- Fight- Shocking</code></pre><p>If you want to apply multiple category hierarchies, use a list of names instead of a single name. If Hexo sees any categories defined this way on a post, it will treat each category for that post as its own independent hierarchy.</p><p><strong>Example</strong></p><pre><code class="yaml">categories:- [Sports, Baseball]- [MLB, American League, Boston Red Sox]- [MLB, American League, New York Yankees]- Rivalries</code></pre>]]></content>
+      
+      
+      <categories>
+          
+          <category> hexo </category>
+          
+          <category> cheatsheets </category>
+          
+      </categories>
+      
+      
+        <tags>
+            
+            <tag> hexo </tag>
+            
+            <tag> website </tag>
+            
+            <tag> blog </tag>
+            
+        </tags>
+      
+    </entry>
+    
+    
+    
+    <entry>
       <title>Data Files</title>
       <link href="/blog/2021/11/02/data-files/"/>
       <url>/blog/2021/11/02/data-files/</url>
@@ -267,37 +333,6 @@
       <url>/blog/2021/11/02/generating/</url>
       
         <content type="html"><![CDATA[<p>Generating static files with Hexo is quite easy and fast.</p><pre><code class="bash">$ hexo generate</code></pre><div class="video-container"><iframe src="https://www.youtube.com/embed/viEJQPVCoLU" frameborder="0" loading="lazy" allowfullscreen=""></iframe></div><h3 id="Watch-for-File-Changes"><a href="#Watch-for-File-Changes" class="headerlink" title="Watch for File Changes"></a>Watch for File Changes</h3><p>Hexo can watch for file changes and regenerate files immediately. Hexo will compare the SHA1 checksum of your files and only write if file changes are detected.</p><pre><code class="bash">$ hexo generate --watch</code></pre><h3 id="Deploy-After-Generating"><a href="#Deploy-After-Generating" class="headerlink" title="Deploy After Generating"></a>Deploy After Generating</h3><p>To deploy after generating, you can run one of the following commands. There is no difference between the two.</p><pre><code class="bash">$ hexo generate --deploy$ hexo deploy --generate</code></pre>]]></content>
-      
-      
-      <categories>
-          
-          <category> hexo </category>
-          
-          <category> cheatsheets </category>
-          
-      </categories>
-      
-      
-        <tags>
-            
-            <tag> hexo </tag>
-            
-            <tag> website </tag>
-            
-            <tag> blog </tag>
-            
-        </tags>
-      
-    </entry>
-    
-    
-    
-    <entry>
-      <title>Front-matter</title>
-      <link href="/blog/2021/11/02/front-matter/"/>
-      <url>/blog/2021/11/02/front-matter/</url>
-      
-        <content type="html"><![CDATA[<div class="video-container"><iframe src="https://www.youtube.com/embed/pfD6FCZdW4Q" frameborder="0" loading="lazy" allowfullscreen=""></iframe></div><p>Front-matter is a block of YAML or JSON at the beginning of the file that is used to configure settings for your writings. Front-matter is terminated by three dashes when written in YAML or three semicolons when written in JSON.</p><p><strong>YAML</strong></p><pre><code class="yaml">---title: Hello Worlddate: 2013/7/13 20:46:25---</code></pre><p><strong>JSON</strong></p><pre><code class="json">"title": "Hello World","date": "2013/7/13 20:46:25";;;</code></pre><h3 id="Settings-amp-Their-Default-Values"><a href="#Settings-amp-Their-Default-Values" class="headerlink" title="Settings &amp; Their Default Values"></a>Settings &amp; Their Default Values</h3><table><thead><tr><th>Setting</th><th>Description</th><th>Default</th></tr></thead><tbody><tr><td><code>layout</code></td><td>Layout</td><td><a href="/docs/configuration#Writing"><code>config.default_layout</code></a></td></tr><tr><td><code>title</code></td><td>Title</td><td>Filename (posts only)</td></tr><tr><td><code>date</code></td><td>Published date</td><td>File created date</td></tr><tr><td><code>updated</code></td><td>Updated date</td><td>File updated date</td></tr><tr><td><code>comments</code></td><td>Enables comment feature for the post</td><td>true</td></tr><tr><td><code>tags</code></td><td>Tags (Not available for pages)</td><td></td></tr><tr><td><code>categories</code></td><td>Categories (Not available for pages)</td><td></td></tr><tr><td><code>permalink</code></td><td>Overrides the default permalink of the post</td><td></td></tr><tr><td><code>excerpt</code></td><td>Page excerpt in plain text. Use <a href="/docs/tag-plugins#Post-Excerpt">this plugin</a> to format the text</td><td></td></tr><tr><td><code>disableNunjucks</code></td><td>Disable rendering of Nunjucks tag <code>{{ }}</code>/<code>{% %}</code> and <a href="/docs/tag-plugins">tag plugins</a> when enabled</td><td>false</td></tr><tr><td><code>lang</code></td><td>Set the language to override <a href="/docs/internationalization#Path">auto-detection</a></td><td>Inherited from <code>_config.yml</code></td></tr></tbody></table><h4 id="Layout"><a href="#Layout" class="headerlink" title="Layout"></a>Layout</h4><p>The default layout is <code>post</code>, in accordance to the value of <a href="/docs/configuration#Writing"><code>default_layout</code></a> setting in <code>_config.yml</code>. When the layout is disabled (<code>layout: false</code>) in an article, it will not be processed with a theme. However, it will still be rendered by any available renderer: if an article is written in Markdown and a Markdown renderer (like the default <a href="https://github.com/hexojs/hexo-renderer-marked">hexo-renderer-marked</a>) is installed, it will be rendered to HTML.</p><p><a href="/docs/tag-plugins">Tag plugins</a> are always processed regardless of layout, unless disabled by the <code>disableNunjucks</code> setting or <a href="/api/renderer#Disable-Nunjucks-tags">renderer</a>.</p><h4 id="Categories-amp-Tags"><a href="#Categories-amp-Tags" class="headerlink" title="Categories &amp; Tags"></a>Categories &amp; Tags</h4><p>Only posts support the use of categories and tags. Categories apply to posts in order, resulting in a hierarchy of classifications and sub-classifications. Tags are all defined on the same hierarchical level so the order in which they appear is not important.</p><p><strong>Example</strong></p><pre><code class="yaml">categories:- Sports- Baseballtags:- Injury- Fight- Shocking</code></pre><p>If you want to apply multiple category hierarchies, use a list of names instead of a single name. If Hexo sees any categories defined this way on a post, it will treat each category for that post as its own independent hierarchy.</p><p><strong>Example</strong></p><pre><code class="yaml">categories:- [Sports, Baseball]- [MLB, American League, Boston Red Sox]- [MLB, American League, New York Yankees]- Rivalries</code></pre>]]></content>
       
       
       <categories>
@@ -572,11 +607,11 @@
     
     
     <entry>
-      <title>Plugins</title>
-      <link href="/blog/2021/11/02/plugins/"/>
-      <url>/blog/2021/11/02/plugins/</url>
+      <title>Quick hexo startup</title>
+      <link href="/blog/2021/11/02/quick-startup/"/>
+      <url>/blog/2021/11/02/quick-startup/</url>
       
-        <content type="html"><![CDATA[<p>Hexo has a powerful plugin system, which makes it easy to extend functions without modifying the source code of the core module. There are two kinds of plugins in Hexo:</p><h3 id="Script"><a href="#Script" class="headerlink" title="Script"></a>Script</h3><p>If your plugin is relatively simple, it’s recommended to use a script. All you need to do is put your JavaScript files in the <code>scripts</code> folder and Hexo will load them during initialization.</p><h3 id="Plugin"><a href="#Plugin" class="headerlink" title="Plugin"></a>Plugin</h3><p>If your code is complicated or if you want to publish it to the NPM registry, we recommend using a plugin. First, create a folder in the <code>node_modules</code> folder. The name of this folder must begin with <code>hexo-</code> or Hexo will ignore it.</p><p>Your new folder must contain at least two files: one containing the actual JavaScript code and one <code>package.json</code> file that describes the purpose of the plugin and sets its dependencies.</p><pre><code class="plain">.├── index.js└── package.json</code></pre><p>At the very least, you should set the <code>name</code>, <code>version</code> and <code>main</code> entries in <code>package.json</code>. For example:</p><pre><code class="json">{  "name": "hexo-my-plugin",  "version": "0.0.1",  "main": "index"}</code></pre><p>You’ll also need to list your plugin as a dependency in the root <code>package.json</code> of your hexo instance in order for Hexo to detect and load it.</p><h3 id="Tools"><a href="#Tools" class="headerlink" title="Tools"></a>Tools</h3><p>You can make use of the official tools provided by Hexo to accelerate development:</p><ul><li><a href="https://github.com/hexojs/hexo-fs">hexo-fs</a>：File IO</li><li><a href="https://github.com/hexojs/hexo-util">hexo-util</a>：Utilities</li><li><a href="https://github.com/hexojs/hexo-i18n">hexo-i18n</a>：Localization (i18n)</li><li><a href="https://github.com/hexojs/hexo-pagination">hexo-pagination</a>：Generate pagination data</li></ul><h3 id="Publishing"><a href="#Publishing" class="headerlink" title="Publishing"></a>Publishing</h3><p>When your plugin is ready, you may consider publishing it to the <a href="/plugins">plugin list</a> to invite other people to start using it. Publishing your own plugins is very similar to <a href="contributing.html#Updating_Documentation">updating documentation</a>.</p><ol><li><p>Fork <a href="https://github.com/hexojs/site">hexojs/site</a></p></li><li><p>Clone the repository to your computer and install dependencies.</p> <pre><code>$ git clone https://github.com/&lt;username&gt;/site.git$ cd site$ npm install</code></pre></li><li><p>Edit <code>source/_data/plugins.yml</code> and add your plugin. For example:</p> <pre><code>- name: hexo-server  description: Server module for Hexo.  link: https://github.com/hexojs/hexo-server  tags:    - official    - server    - console</code></pre></li><li><p>Push the branch.</p></li><li><p>Create a pull request and describe the change.</p></li></ol>]]></content>
+        <content type="html"><![CDATA[<p>Welcome to <a href="https://hexo.io/">Hexo</a>! This is your very first post. Check <a href="https://hexo.io/docs/">documentation</a> for more info. If you get any problems when using Hexo, you can find the answer in <a href="https://hexo.io/docs/troubleshooting.html">troubleshooting</a> or you can ask me on <a href="https://github.com/hexojs/hexo/issues">GitHub</a>.</p><h2 id="Quick-Start"><a href="#Quick-Start" class="headerlink" title="Quick Start"></a>Quick Start</h2><h3 id="Create-a-new-post"><a href="#Create-a-new-post" class="headerlink" title="Create a new post"></a>Create a new post</h3><pre><code class="bash">$ hexo new "My New Post"</code></pre><p>More info: <a href="https://hexo.io/docs/writing.html">Writing</a></p><h3 id="Run-server"><a href="#Run-server" class="headerlink" title="Run server"></a>Run server</h3><pre><code class="bash">$ hexo server</code></pre><p>More info: <a href="https://hexo.io/docs/server.html">Server</a></p><h3 id="Generate-static-files"><a href="#Generate-static-files" class="headerlink" title="Generate static files"></a>Generate static files</h3><pre><code class="bash">$ hexo generate</code></pre><p>More info: <a href="https://hexo.io/docs/generating.html">Generating</a></p><h3 id="Deploy-to-remote-sites"><a href="#Deploy-to-remote-sites" class="headerlink" title="Deploy to remote sites"></a>Deploy to remote sites</h3><pre><code class="bash">$ hexo deploy</code></pre><p>More info: <a href="https://hexo.io/docs/one-command-deployment.html">Deployment</a></p>]]></content>
       
       
       <categories>
@@ -603,11 +638,11 @@
     
     
     <entry>
-      <title>Quick hexo startup</title>
-      <link href="/blog/2021/11/02/quick-startup/"/>
-      <url>/blog/2021/11/02/quick-startup/</url>
+      <title>Plugins</title>
+      <link href="/blog/2021/11/02/plugins/"/>
+      <url>/blog/2021/11/02/plugins/</url>
       
-        <content type="html"><![CDATA[<p>Welcome to <a href="https://hexo.io/">Hexo</a>! This is your very first post. Check <a href="https://hexo.io/docs/">documentation</a> for more info. If you get any problems when using Hexo, you can find the answer in <a href="https://hexo.io/docs/troubleshooting.html">troubleshooting</a> or you can ask me on <a href="https://github.com/hexojs/hexo/issues">GitHub</a>.</p><h2 id="Quick-Start"><a href="#Quick-Start" class="headerlink" title="Quick Start"></a>Quick Start</h2><h3 id="Create-a-new-post"><a href="#Create-a-new-post" class="headerlink" title="Create a new post"></a>Create a new post</h3><pre><code class="bash">$ hexo new "My New Post"</code></pre><p>More info: <a href="https://hexo.io/docs/writing.html">Writing</a></p><h3 id="Run-server"><a href="#Run-server" class="headerlink" title="Run server"></a>Run server</h3><pre><code class="bash">$ hexo server</code></pre><p>More info: <a href="https://hexo.io/docs/server.html">Server</a></p><h3 id="Generate-static-files"><a href="#Generate-static-files" class="headerlink" title="Generate static files"></a>Generate static files</h3><pre><code class="bash">$ hexo generate</code></pre><p>More info: <a href="https://hexo.io/docs/generating.html">Generating</a></p><h3 id="Deploy-to-remote-sites"><a href="#Deploy-to-remote-sites" class="headerlink" title="Deploy to remote sites"></a>Deploy to remote sites</h3><pre><code class="bash">$ hexo deploy</code></pre><p>More info: <a href="https://hexo.io/docs/one-command-deployment.html">Deployment</a></p>]]></content>
+        <content type="html"><![CDATA[<p>Hexo has a powerful plugin system, which makes it easy to extend functions without modifying the source code of the core module. There are two kinds of plugins in Hexo:</p><h3 id="Script"><a href="#Script" class="headerlink" title="Script"></a>Script</h3><p>If your plugin is relatively simple, it’s recommended to use a script. All you need to do is put your JavaScript files in the <code>scripts</code> folder and Hexo will load them during initialization.</p><h3 id="Plugin"><a href="#Plugin" class="headerlink" title="Plugin"></a>Plugin</h3><p>If your code is complicated or if you want to publish it to the NPM registry, we recommend using a plugin. First, create a folder in the <code>node_modules</code> folder. The name of this folder must begin with <code>hexo-</code> or Hexo will ignore it.</p><p>Your new folder must contain at least two files: one containing the actual JavaScript code and one <code>package.json</code> file that describes the purpose of the plugin and sets its dependencies.</p><pre><code class="plain">.├── index.js└── package.json</code></pre><p>At the very least, you should set the <code>name</code>, <code>version</code> and <code>main</code> entries in <code>package.json</code>. For example:</p><pre><code class="json">{  "name": "hexo-my-plugin",  "version": "0.0.1",  "main": "index"}</code></pre><p>You’ll also need to list your plugin as a dependency in the root <code>package.json</code> of your hexo instance in order for Hexo to detect and load it.</p><h3 id="Tools"><a href="#Tools" class="headerlink" title="Tools"></a>Tools</h3><p>You can make use of the official tools provided by Hexo to accelerate development:</p><ul><li><a href="https://github.com/hexojs/hexo-fs">hexo-fs</a>：File IO</li><li><a href="https://github.com/hexojs/hexo-util">hexo-util</a>：Utilities</li><li><a href="https://github.com/hexojs/hexo-i18n">hexo-i18n</a>：Localization (i18n)</li><li><a href="https://github.com/hexojs/hexo-pagination">hexo-pagination</a>：Generate pagination data</li></ul><h3 id="Publishing"><a href="#Publishing" class="headerlink" title="Publishing"></a>Publishing</h3><p>When your plugin is ready, you may consider publishing it to the <a href="/plugins">plugin list</a> to invite other people to start using it. Publishing your own plugins is very similar to <a href="contributing.html#Updating_Documentation">updating documentation</a>.</p><ol><li><p>Fork <a href="https://github.com/hexojs/site">hexojs/site</a></p></li><li><p>Clone the repository to your computer and install dependencies.</p> <pre><code>$ git clone https://github.com/&lt;username&gt;/site.git$ cd site$ npm install</code></pre></li><li><p>Edit <code>source/_data/plugins.yml</code> and add your plugin. For example:</p> <pre><code>- name: hexo-server  description: Server module for Hexo.  link: https://github.com/hexojs/hexo-server  tags:    - official    - server    - console</code></pre></li><li><p>Push the branch.</p></li><li><p>Create a pull request and describe the change.</p></li></ol>]]></content>
       
       
       <categories>
