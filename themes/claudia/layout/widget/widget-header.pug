@@ -1,40 +1,5 @@
 - var isAboutPage = page && (page.layout === 'about' || (page.path && page.path.indexOf('about') === 0))
 
-nav.site-nav.is-hidden-print#navbar(role='navigation' aria-label='Main navigation')
-  .nav-inner
-    a.nav-brand(href='/')
-      include logo
-      span guidotorresmx
-
-    .nav-topic(aria-hidden='true')
-      block topic
-
-    button.nav-toggle#nav-toggle(
-      type='button'
-      aria-expanded='false'
-      aria-controls='nav-menu'
-      aria-label='Toggle navigation menu'
-    )
-      span.nav-toggle-bar
-      span.nav-toggle-bar
-      span.nav-toggle-bar
-
-    ul.nav-links#nav-menu
-      li
-        a.nav-link(
-          href='/blog/'
-          class=!isAboutPage ? 'is-active' : ''
-          aria-current=!isAboutPage ? 'page' : false
-        ) Blog
-      li
-        a.nav-link(
-          href='/blog/about/'
-          class=isAboutPage ? 'is-active' : ''
-          aria-current=isAboutPage ? 'page' : false
-        ) About
-      li
-        a.nav-link(href='/resume') Resume
-      li
-        a.nav-link(href='/landing/') Demo
-      li
-        a.nav-link(href='/video/') Video
+site-nav.is-hidden-print(active=isAboutPage ? 'about' : 'blog')
+.nav-topic(hidden aria-hidden='true')
+  block topic
