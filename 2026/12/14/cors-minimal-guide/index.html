@@ -1,0 +1,124 @@
+<!DOCTYPE html><html class="appearance-dark" lang="en"><head><meta charset="UTF-8"><title>CORS Without the Headache: A Minimal, Complete Guide</title><meta name="description" content="Test Engineer · Automation, software, electronics &amp; notes."><meta name="viewport" content="width=device-width, initial-scale=1.0"><!-- Google Analytics --><!-- End Google Analytics -->
+<!-- Baidu Analytics --><!-- End Baidu Analytics --><link rel="icon" href="/blog/images/logo-rounded.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@600;700&amp;display=swap"><link rel="stylesheet" href="/blog/style/common/bulma.css"><link rel="stylesheet" href="/blog/style/base.css"><link rel="stylesheet" href="/blog/style/common/helper.css"><link rel="stylesheet" href="https://www.guidotorres.mx/css/nav.css"><script src="/blog/js/common.js"></script><script src="https://www.guidotorres.mx/js/site-nav.js" defer></script><link rel="stylesheet" href="/blog/style/post.css"><link rel="stylesheet" href="/blog/style/themes/highlight-theme-light.css"><script src="/blog/js/highlight.pack.js"></script><meta name="description" content="If you’ve ever built a frontend and an API at the same time, you’ve definitely hit that angry red wall in DevTools:
+
+Access to fetch at 'https://api.example.com' from origin 'http://localhost:3000' has been blocked by CORS policy
+
+And then you test the exact same endpoint with curl or Postman and it works without a single complaint. Maddening, right?
+Here .."><meta name="generator" content="Hexo 6.3.0">
+<style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
+<link rel="alternate" href="/blog/atom.xml" title="Marco Guido's blog" type="application/atom+xml">
+</head><body class="is-flex is-flex-direction-column"><site-nav class="is-hidden-print" active="blog"></site-nav><div class="nav-topic" hidden aria-hidden="true"><div class="is-full-height" id="postTopic"><!--p.is-full-height.is-flex-shrink-0.is-flex.is-align-items-center.is-justify-content-center= title--><!--p.is-full-height.is-flex-shrink-0.is-flex.is-align-items-center.is-justify-content-center= __('click_back_to_the_top')--></div></div><main><main class="container is-max-widescreen content section post-page pt-4 px-4"><div class="columns is-flex-desktop is-justify-content-center is-flex-direction-row-reverse"><div class="column is-3 is-hidden-mobile"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-First-What%E2%80%99s-an-%E2%80%9COrigin%E2%80%9D"><span class="toc-text">1. First: What’s an “Origin”?</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-The-1-Thing-People-Get-Wrong"><span class="toc-text">2. The #1 Thing People Get Wrong</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-Simple-Requests-vs-Preflight-OPTIONS"><span class="toc-text">3. Simple Requests vs. Preflight (OPTIONS)</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Bucket-A-%E2%80%9CSimple%E2%80%9D-requests"><span class="toc-text">Bucket A: “Simple” requests</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Bucket-B-Everything-else-the-Preflight"><span class="toc-text">Bucket B: Everything else (the Preflight)</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-The-5-Headers-That-Do-99-of-the-Work"><span class="toc-text">4. The 5 Headers That Do 99% of the Work</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-Minimal-Working-Configs"><span class="toc-text">5. Minimal Working Configs</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#FastAPI-Python"><span class="toc-text">FastAPI (Python)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Nginx-Reverse-Proxy"><span class="toc-text">Nginx (Reverse Proxy)</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-30-Second-Debugging-Checklist"><span class="toc-text">6. 30-Second Debugging Checklist</span></a></li></ol></div><div class="column is-9"><header class="my-4"><a href="/blog/tags/cors"><i class="tag post-item-tag">cors</i></a><a href="/blog/tags/http"><i class="tag post-item-tag">http</i></a><a href="/blog/tags/web"><i class="tag post-item-tag">web</i></a><a href="/blog/tags/security"><i class="tag post-item-tag">security</i></a><a href="/blog/tags/fastapi"><i class="tag post-item-tag">fastapi</i></a><a href="/blog/tags/backend"><i class="tag post-item-tag">backend</i></a></header><h1 class="mt-0 mb-1 is-family-serif" id="postTitle">CORS Without the Headache: A Minimal, Complete Guide</h1><time class="has-text-grey" datetime="2026-12-14T08:30:00.000Z">2026-12-14</time><article class="mt-2 post-content"><p>If you’ve ever built a frontend and an API at the same time, you’ve definitely hit that angry red wall in DevTools:</p>
+<blockquote>
+<p><code>Access to fetch at 'https://api.example.com' from origin 'http://localhost:3000' has been blocked by CORS policy</code></p>
+</blockquote>
+<p>And then you test the exact same endpoint with <code>curl</code> or Postman and it works without a single complaint. Maddening, right?</p>
+<p>Here is the whole story of <strong>CORS (Cross-Origin Resource Sharing)</strong> in plain English — no spec jargon, nothing important left out.</p>
+<hr>
+<h2 id="1-First-What’s-an-“Origin”"><a href="#1-First-What’s-an-“Origin”" class="headerlink" title="1. First: What’s an “Origin”?"></a>1. First: What’s an “Origin”?</h2><p>An <strong>origin</strong> is just three things glued together:</p>
+<pre><code class="text">scheme (protocol) + host (domain) + port
+</code></pre>
+<p>If <strong>even one</strong> of those three differs between the page making the request and the URL being called, it’s <strong>cross-origin</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Page Origin</th>
+<th>Request URL</th>
+<th>Same Origin?</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>https://guidotorres.mx</code></td>
+<td><code>https://guidotorres.mx/api/notes</code></td>
+<td>Yes</td>
+<td>Exact same trio</td>
+</tr>
+<tr>
+<td><code>https://guidotorres.mx</code></td>
+<td><code>http://guidotorres.mx/api/notes</code></td>
+<td><strong>No</strong></td>
+<td>Different protocol (<code>https</code> vs <code>http</code>)</td>
+</tr>
+<tr>
+<td><code>https://guidotorres.mx</code></td>
+<td><code>https://api.guidotorres.mx/notes</code></td>
+<td><strong>No</strong></td>
+<td>Different host/subdomain</td>
+</tr>
+<tr>
+<td><code>http://localhost:3000</code></td>
+<td><code>http://localhost:8000/notes</code></td>
+<td><strong>No</strong></td>
+<td>Different port (<code>3000</code> vs <code>8000</code>)</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="2-The-1-Thing-People-Get-Wrong"><a href="#2-The-1-Thing-People-Get-Wrong" class="headerlink" title="2. The #1 Thing People Get Wrong"></a>2. The #1 Thing People Get Wrong</h2><p><strong>CORS is enforced by your browser, not by your server.</strong></p>
+<p>Your browser ships with a built-in rule called the <strong>Same-Origin Policy (SOP)</strong>. By default, JavaScript running on <code>evil-site.com</code> is NOT allowed to read responses from <code>your-bank.com</code> — even though your browser already has your bank session cookies.</p>
+<p>CORS is simply the <strong>permission slip</strong> a server hands back in HTTP response headers saying: <em>“Relax, browser — <code>https://www.guidotorres.mx</code> is allowed to read this response.”</em></p>
+<p>That’s why <code>curl</code>, Python <code>requests</code>, and Postman never care about CORS. They aren’t browsers holding someone’s logged-in session cookies.</p>
+<hr>
+<h2 id="3-Simple-Requests-vs-Preflight-OPTIONS"><a href="#3-Simple-Requests-vs-Preflight-OPTIONS" class="headerlink" title="3. Simple Requests vs. Preflight (OPTIONS)"></a>3. Simple Requests vs. Preflight (<code>OPTIONS</code>)</h2><p>Not every cross-origin call behaves the same way. Your browser splits them into two buckets:</p>
+<h3 id="Bucket-A-“Simple”-requests"><a href="#Bucket-A-“Simple”-requests" class="headerlink" title="Bucket A: “Simple” requests"></a>Bucket A: “Simple” requests</h3><p><code>GET</code>, <code>HEAD</code>, or <code>POST</code> with boring, classic headers and one of three content types (<code>text/plain</code>, <code>application/x-www-form-urlencoded</code>, or <code>multipart/form-data</code>).</p>
+<p>The browser sends the request straight away, looks at the response’s <code>Access-Control-Allow-Origin</code> header, and either hands the body to your JS or blocks it.</p>
+<h3 id="Bucket-B-Everything-else-the-Preflight"><a href="#Bucket-B-Everything-else-the-Preflight" class="headerlink" title="Bucket B: Everything else (the Preflight)"></a>Bucket B: Everything else (the Preflight)</h3><p>The moment your request does anything “modern” — like:</p>
+<ul>
+<li><code>PUT</code>, <code>PATCH</code>, or <code>DELETE</code></li>
+<li><code>Content-Type: application/json</code> (or <code>application/x-protobuf</code>!)</li>
+<li>Custom headers like <code>Authorization: Bearer ...</code> or <code>X-API-Key</code></li>
+</ul>
+<p>…the browser pauses and sends a <strong>preflight <code>OPTIONS</code> request</strong> first. Think of it as knocking on the door before walking in:</p>
+<pre><code class="http">OPTIONS /api/items HTTP/1.1
+Origin: https://www.guidotorres.mx
+Access-Control-Request-Method: POST
+Access-Control-Request-Headers: authorization, content-type
+</code></pre>
+<p>If the server replies <code>200</code>/<code>204</code> with the right <code>Access-Control-Allow-*</code> headers, the browser sends the real <code>POST</code>. If not, the real request never even leaves the browser.</p>
+<hr>
+<h2 id="4-The-5-Headers-That-Do-99-of-the-Work"><a href="#4-The-5-Headers-That-Do-99-of-the-Work" class="headerlink" title="4. The 5 Headers That Do 99% of the Work"></a>4. The 5 Headers That Do 99% of the Work</h2><p>You only need to know five response headers (plus one bonus):</p>
+<ol>
+<li><strong><code>Access-Control-Allow-Origin</code></strong><br>Who is allowed to read the response. Either a single exact origin (<code>https://www.guidotorres.mx</code>) or <code>*</code> for totally public APIs.</li>
+<li><strong><code>Access-Control-Allow-Methods</code></strong><br>Which HTTP verbs are allowed on preflight (<code>GET, POST, PUT, DELETE, OPTIONS</code>).</li>
+<li><strong><code>Access-Control-Allow-Headers</code></strong><br>Which non-simple request headers are allowed (<code>Authorization, Content-Type</code>).</li>
+<li><strong><code>Access-Control-Allow-Credentials: true</code></strong><br>Required if your frontend sends cookies or auth credentials (<code>fetch(url, { credentials: "include" })</code>).<br><strong>Classic trap:</strong> when this is <code>true</code>, <code>Access-Control-Allow-Origin</code> <strong>cannot</strong> be <code>*</code> — it <em>must</em> echo the exact allowed origin!</li>
+<li><strong><code>Access-Control-Max-Age</code></strong><br>How many seconds the browser can cache the preflight answer (e.g. <code>600</code> = 10 minutes), so it doesn’t spam <code>OPTIONS</code> before every single click.</li>
+</ol>
+<p><em>(Bonus: <strong><code>Access-Control-Expose-Headers</code></strong> lets your frontend JS read custom response headers like <code>X-Request-Id</code> or <code>Content-Disposition</code> that the browser otherwise hides.)</em></p>
+<hr>
+<h2 id="5-Minimal-Working-Configs"><a href="#5-Minimal-Working-Configs" class="headerlink" title="5. Minimal Working Configs"></a>5. Minimal Working Configs</h2><h3 id="FastAPI-Python"><a href="#FastAPI-Python" class="headerlink" title="FastAPI (Python)"></a>FastAPI (Python)</h3><pre><code class="python">from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://www.guidotorres.mx",
+        "http://localhost:3000",
+    ],
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
+    max_age=600,
+)
+</code></pre>
+<h3 id="Nginx-Reverse-Proxy"><a href="#Nginx-Reverse-Proxy" class="headerlink" title="Nginx (Reverse Proxy)"></a>Nginx (Reverse Proxy)</h3><pre><code class="nginx">add_header Access-Control-Allow-Origin "https://www.guidotorres.mx" always;
+add_header Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS" always;
+add_header Access-Control-Allow-Headers "Authorization, Content-Type" always;
+add_header Access-Control-Allow-Credentials "true" always;
+
+if ($request_method = OPTIONS) {
+    return 204;
+}
+</code></pre>
+<p><em>(Notice the <code>always</code> flag in Nginx — without it, <code>4xx</code>/<code>5xx</code> error responses skip the CORS headers and show up in DevTools as fake “CORS errors”!)</em></p>
+<hr>
+<h2 id="6-30-Second-Debugging-Checklist"><a href="#6-30-Second-Debugging-Checklist" class="headerlink" title="6. 30-Second Debugging Checklist"></a>6. 30-Second Debugging Checklist</h2><p>When CORS breaks in real life, it’s almost always one of these four things:</p>
+<ol>
+<li><strong>You mixed <code>credentials: "include"</code> with <code>Access-Control-Allow-Origin: *</code>.</strong> Echo the exact origin instead.</li>
+<li><strong>Your backend threw a <code>500</code> crash before the CORS middleware ran.</strong> Check the Network tab status code — fix the server crash and the “CORS error” disappears.</li>
+<li><strong>Trailing slash mismatch.</strong> An origin never has a trailing slash: it’s <code>https://www.guidotorres.mx</code>, <strong>not</strong> <code>https://www.guidotorres.mx/</code>.</li>
+<li><strong>Duplicate headers.</strong> Both Nginx and FastAPI added <code>Access-Control-Allow-Origin</code>, producing <code>"https://a.com, https://a.com"</code> — browsers reject duplicate values. Pick <strong>one</strong> layer to own CORS.</li>
+</ol>
+<p>That’s genuinely all there is to CORS. Keep those five headers and the preflight knock-first rule in your head and it stops feeling like black magic forever.</p>
+</article><section class="jump-container is-flex is-justify-content-space-between my-6"><!-- em is empty placeholder--><a class="button is-default" href="/blog/2026/12/14/protobuf-fastapi-orm-python-typescript/" title="Protobuf in Practice: FastAPI, ORM, Python, and TypeScript Interop"><i class="iconfont icon-prev mr-2 has-text-grey"></i><span class="has-text-weight-semibold">Previous: Protobuf in Practice: FastAPI, ORM, Python, and TypeScript Interop</span></a><a class="button is-default" href="/blog/2026/12/10/homebrew-formula-with-quarto-example/" title="How to Create a Homebrew Formula (with a Quarto Formula Example)"><span class="has-text-weight-semibold">Next: How to Create a Homebrew Formula (with a Quarto Formula Example)</span><i class="iconfont icon-next ml-2 has-text-grey"></i></a></section><article class="mt-6 comment-container"><script async repo="guidotorresmx" src="https://utteranc.es/client.js" issue-term="pathname" theme="preferred-color-scheme"></script></article></div></div></main></main><footer class="site-footer is-flex is-flex-direction-column is-align-items-center is-flex-shrink-0"><section class="sns-container"><a class="button is-dark no-hover" title="twitter" target="_blank" rel="noopener nofollow" href="//twitter.com/guidotorresmx"><i class="fa fa-brands fa-twitter icon is-flex"></i></a><a class="button is-dark no-hover" title="github" target="_blank" rel="noopener nofollow" href="//github.com/guidotorresmx"><i class="fa fa-brands fa-github icon is-flex"></i></a><a class="button is-dark no-hover" title="instagram" target="_blank" rel="noopener nofollow" href="//www.instagram.com/guidotorresmx"><i class="fa fa-brands fa-instagram icon is-flex"></i></a><a class="button is-dark no-hover" title="linkedin" target="_blank" rel="noopener nofollow" href="//www.linkedin.com/in/guidotorresmx"><i class="fa fa-brands fa-linkedin icon is-flex"></i></a><a class="button is-dark no-hover" title="facebook" target="_blank" rel="noopener nofollow" href="//www.facebook.com/guidotorresmx"><i class="fa fa-brands fa-facebook icon is-flex"></i></a><a class="button is-dark no-hover" title="mail" target="_blank" rel="noopener nofollow" href="mailto:marco@guidotorres.mx"><i class="fa fa-solid fa-envelope-open icon is-flex"></i></a><a class="button is-dark no-hover" title="telegram" target="_blank" rel="noopener nofollow" href="//t.me/guidotorresmx"><i class="fa fa-brands fa-telegram icon is-flex"></i></a></section><p class="footer-copy has-text-centered">guidotorresmx · Created by <a href="https://github.com/guidotorresmx" target="_blank" rel="noopener noreferrer">@guidotorresmx</a>. Source code at <a href="https://github.com/guidotorresmx/blog" target="_blank" rel="noopener noreferrer">@guidotorresmx/blog</a>. Built with Hexo, Pug &amp; Sass.</p></footer><script async defer src="https://buttons.github.io/buttons.js"></script><script src="/blog/js/post.js"></script></body></html>

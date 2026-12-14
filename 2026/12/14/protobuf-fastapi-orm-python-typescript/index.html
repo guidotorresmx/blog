@@ -1,0 +1,255 @@
+<!DOCTYPE html><html class="appearance-dark" lang="en"><head><meta charset="UTF-8"><title>Protobuf in Practice: FastAPI, ORM, Python, and TypeScript Interop</title><meta name="description" content="Test Engineer · Automation, software, electronics &amp; notes."><meta name="viewport" content="width=device-width, initial-scale=1.0"><!-- Google Analytics --><!-- End Google Analytics -->
+<!-- Baidu Analytics --><!-- End Baidu Analytics --><link rel="icon" href="/blog/images/logo-rounded.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@600;700&amp;display=swap"><link rel="stylesheet" href="/blog/style/common/bulma.css"><link rel="stylesheet" href="/blog/style/base.css"><link rel="stylesheet" href="/blog/style/common/helper.css"><link rel="stylesheet" href="https://www.guidotorres.mx/css/nav.css"><script src="/blog/js/common.js"></script><script src="https://www.guidotorres.mx/js/site-nav.js" defer></script><link rel="stylesheet" href="/blog/style/post.css"><link rel="stylesheet" href="/blog/style/themes/highlight-theme-light.css"><script src="/blog/js/highlight.pack.js"></script><meta name="description" content="JSON is awesome — until your backend is in Python, your frontend is in TypeScript, and six months later somebody renames price_mxn to price in an endpoint and quietly breaks three views in production.
+That’s where Protocol Buffers (Protobuf) shines. Instead of hoping your Python Pydantic models and your TypeScript interfaces stay in sync by sheer willpower.."><meta name="generator" content="Hexo 6.3.0">
+<style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
+<link rel="alternate" href="/blog/atom.xml" title="Marco Guido's blog" type="application/atom+xml">
+</head><body class="is-flex is-flex-direction-column"><site-nav class="is-hidden-print" active="blog"></site-nav><div class="nav-topic" hidden aria-hidden="true"><div class="is-full-height" id="postTopic"><!--p.is-full-height.is-flex-shrink-0.is-flex.is-align-items-center.is-justify-content-center= title--><!--p.is-full-height.is-flex-shrink-0.is-flex.is-align-items-center.is-justify-content-center= __('click_back_to_the_top')--></div></div><main><main class="container is-max-widescreen content section post-page pt-4 px-4"><div class="columns is-flex-desktop is-justify-content-center is-flex-direction-row-reverse"><div class="column is-3 is-hidden-mobile"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-What-Protobuf-Actually-Is-No-Buzzwords"><span class="toc-text">1. What Protobuf Actually Is (No Buzzwords)</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-One-Contract-to-Rule-Them-All-proto-listing-proto"><span class="toc-text">2. One Contract to Rule Them All (proto&#x2F;listing.proto)</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-Generate-Python-amp-TypeScript-Types"><span class="toc-text">3. Generate Python &amp; TypeScript Types</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-Keep-Your-ORM-and-Your-Protobuf-Separate"><span class="toc-text">4. Keep Your ORM and Your Protobuf Separate!</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-FastAPI-Serving-and-Receiving-Protobuf"><span class="toc-text">5. FastAPI Serving (and Receiving) Protobuf</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-TypeScript-Client-Interop"><span class="toc-text">6. TypeScript Client Interop</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-Quick-Sanity-Check-When-to-Use-Protobuf-and-When-Not-To"><span class="toc-text">7. Quick Sanity Check: When to Use Protobuf (and When Not To)</span></a></li></ol></div><div class="column is-9"><header class="my-4"><a href="/blog/tags/fastapi"><i class="tag post-item-tag">fastapi</i></a><a href="/blog/tags/protobuf"><i class="tag post-item-tag">protobuf</i></a><a href="/blog/tags/python"><i class="tag post-item-tag">python</i></a><a href="/blog/tags/typescript"><i class="tag post-item-tag">typescript</i></a><a href="/blog/tags/orm"><i class="tag post-item-tag">orm</i></a><a href="/blog/tags/sqlalchemy"><i class="tag post-item-tag">sqlalchemy</i></a><a href="/blog/tags/api"><i class="tag post-item-tag">api</i></a></header><h1 class="mt-0 mb-1 is-family-serif" id="postTitle">Protobuf in Practice: FastAPI, ORM, Python, and TypeScript Interop</h1><time class="has-text-grey" datetime="2026-12-14T08:55:00.000Z">2026-12-14</time><article class="mt-2 post-content"><p>JSON is awesome — until your backend is in Python, your frontend is in TypeScript, and six months later somebody renames <code>price_mxn</code> to <code>price</code> in an endpoint and quietly breaks three views in production.</p>
+<p>That’s where <strong>Protocol Buffers (Protobuf)</strong> shines. Instead of hoping your Python Pydantic models and your TypeScript interfaces stay in sync by sheer willpower, you write <strong>one tiny <code>.proto</code> file</strong> and generate strongly typed code for every language in your stack — plus you get compact, fast binary payloads on the wire.</p>
+<p>Let’s walk through a real, end-to-end setup connecting <strong>Protobuf → SQLAlchemy ORM → FastAPI (Python) → TypeScript</strong>, without getting lost in enterprise boilerplate.</p>
+<hr>
+<h2 id="1-What-Protobuf-Actually-Is-No-Buzzwords"><a href="#1-What-Protobuf-Actually-Is-No-Buzzwords" class="headerlink" title="1. What Protobuf Actually Is (No Buzzwords)"></a>1. What Protobuf Actually Is (No Buzzwords)</h2><p>Protobuf is two things:</p>
+<ol>
+<li><strong>A schema language (<code>.proto</code>)</strong> where you define your data shapes once.</li>
+<li><strong>A tiny binary wire format</strong> where fields are identified by <strong>numbers</strong> (<code>1</code>, <code>2</code>, <code>3</code>) instead of repeating string keys like <code>"property_address"</code> on every object in an array.</li>
+</ol>
+<p>Because field numbers — not names — go over the wire:</p>
+<ul>
+<li>Payloads are usually <strong>3–5× smaller</strong> than JSON and parse way faster.</li>
+<li>You can rename a field later without breaking older clients (just <strong>never reuse</strong> a deleted field number!).</li>
+</ul>
+<hr>
+<h2 id="2-One-Contract-to-Rule-Them-All-proto-listing-proto"><a href="#2-One-Contract-to-Rule-Them-All-proto-listing-proto" class="headerlink" title="2. One Contract to Rule Them All (proto/listing.proto)"></a>2. One Contract to Rule Them All (<code>proto/listing.proto</code>)</h2><p>Suppose we have a real estate / auction listings API. Here’s our single source of truth:</p>
+<pre><code class="protobuf">syntax = "proto3";
+
+package listings.v1;
+
+enum ListingStatus {
+  LISTING_STATUS_UNSPECIFIED = 0;
+  LISTING_STATUS_UPCOMING = 1;
+  LISTING_STATUS_RELISTED = 2;
+  LISTING_STATUS_SOLD = 3;
+}
+
+message Listing {
+  int64 id = 1;
+  string title = 2;
+  string address = 3;
+  int64 price_cents = 4;      // integers beat floats for money
+  ListingStatus status = 5;
+  repeated string tags = 6;
+}
+
+message CreateListingRequest {
+  string title = 1;
+  string address = 2;
+  int64 price_cents = 3;
+  ListingStatus status = 4;
+  repeated string tags = 5;
+}
+
+message ListingList {
+  repeated Listing items = 1;
+}
+</code></pre>
+<p>A couple of practical <code>proto3</code> habits worth keeping:</p>
+<ul>
+<li>Always make enum value <code>0</code> an <code>*_UNSPECIFIED</code> default (in proto3, missing fields default to <code>0</code>).</li>
+<li>Store money as integer <code>cents</code> (<code>int64</code>) instead of <code>float</code>/<code>double</code> so rounding gremlins never sneak in.</li>
+</ul>
+<hr>
+<h2 id="3-Generate-Python-amp-TypeScript-Types"><a href="#3-Generate-Python-amp-TypeScript-Types" class="headerlink" title="3. Generate Python &amp; TypeScript Types"></a>3. Generate Python &amp; TypeScript Types</h2><p>Instead of hand-writing classes in two languages, let <code>protoc</code> spit them out for you:</p>
+<pre><code class="bash"># Python classes + .pyi typing stubs (so mypy / IDE autocomplete actually works!)
+protoc -I=proto \
+  --python_out=backend/gen \
+  --pyi_out=backend/gen \
+  proto/listing.proto
+
+# TypeScript interfaces + encode/decode helpers using ts-proto
+protoc -I=proto \
+  --plugin=./frontend/node_modules/.bin/protoc-gen-ts_proto \
+  --ts_proto_out=frontend/src/gen \
+  --ts_proto_opt=esModuleInterop=true \
+  proto/listing.proto
+</code></pre>
+<p><em>(Side note: if you ever tire of <code>protoc</code> flags, check out <code>buf</code> — it wraps this whole command in a tiny <code>buf.gen.yaml</code>.)</em></p>
+<hr>
+<h2 id="4-Keep-Your-ORM-and-Your-Protobuf-Separate"><a href="#4-Keep-Your-ORM-and-Your-Protobuf-Separate" class="headerlink" title="4. Keep Your ORM and Your Protobuf Separate!"></a>4. Keep Your ORM and Your Protobuf Separate!</h2><p>Here’s the mistake almost everyone makes on day one: trying to cram SQLAlchemy ORM models and Protobuf messages into the same class. Don’t do it!</p>
+<ul>
+<li><strong>SQLAlchemy ORM</strong> owns your database tables, relationships, indexes, and migrations.</li>
+<li><strong>Protobuf</strong> owns what crosses the network.</li>
+<li>A <strong>5-line mapper</strong> connects the two so changing a DB column never leaks straight onto the wire.</li>
+</ul>
+<pre><code class="python"># backend/models.py
+from sqlalchemy import BigInteger, Integer, JSON, String
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class ListingRow(Base):
+    __tablename__ = "listings"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    address: Mapped[str] = mapped_column(String(300), nullable=False)
+    price_cents: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    status: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    tags: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+</code></pre>
+<p>Now the tiny mapper (<code>backend/mappers.py</code>):</p>
+<pre><code class="python">from gen import listing_pb2 as pb
+from models import ListingRow
+
+
+def orm_to_proto(row: ListingRow) -&gt; pb.Listing:
+    return pb.Listing(
+        id=row.id,
+        title=row.title,
+        address=row.address,
+        price_cents=row.price_cents,
+        status=row.status,
+        tags=row.tags or [],
+    )
+
+
+def proto_to_orm(req: pb.CreateListingRequest) -&gt; ListingRow:
+    return ListingRow(
+        title=req.title,
+        address=req.address,
+        price_cents=req.price_cents,
+        status=int(req.status) or pb.LISTING_STATUS_UPCOMING,
+        tags=list(req.tags),
+    )
+</code></pre>
+<p>Boring? Yes. Easy to read, test, and refactor at 2 a.m.? <strong>100%.</strong></p>
+<hr>
+<h2 id="5-FastAPI-Serving-and-Receiving-Protobuf"><a href="#5-FastAPI-Serving-and-Receiving-Protobuf" class="headerlink" title="5. FastAPI Serving (and Receiving) Protobuf"></a>5. FastAPI Serving (and Receiving) Protobuf</h2><p>FastAPI defaults to JSON + Pydantic, which is great — and it’s also super chill about raw binary bodies and responses. Better yet, with <code>google.protobuf.json_format</code>, you can support <strong>both</strong> binary Protobuf and JSON from the exact same <code>.proto</code> message (handy when you want to peek at an endpoint with <code>curl</code>):</p>
+<pre><code class="python"># backend/main.py
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+from google.protobuf.json_format import MessageToJson
+from google.protobuf.message import DecodeError
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from db import get_db
+from gen import listing_pb2 as pb
+from mappers import orm_to_proto, proto_to_orm
+from models import ListingRow
+
+PROTO_MIME = "application/x-protobuf"
+
+app = FastAPI()
+
+# Remember CORS! `application/x-protobuf` is not a "simple" Content-Type,
+# so browsers will send an OPTIONS preflight first.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://www.guidotorres.mx", "http://localhost:5173"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "Accept", "Authorization"],
+)
+
+
+def proto_response(msg, request: Request) -&gt; Response:
+    if PROTO_MIME in request.headers.get("accept", ""):
+        return Response(content=msg.SerializeToString(), media_type=PROTO_MIME)
+    # Friendly JSON fallback for quick curl/browser debugging
+    return Response(
+        content=MessageToJson(msg, preserving_proto_field_name=True),
+        media_type="application/json",
+    )
+
+
+@app.get("/api/listings")
+def list_listings(request: Request, db: Session = Depends(get_db)) -&gt; Response:
+    rows = db.scalars(select(ListingRow).order_by(ListingRow.id.desc())).all()
+    payload = pb.ListingList(items=[orm_to_proto(r) for r in rows])
+    return proto_response(payload, request)
+
+
+@app.post("/api/listings", status_code=201)
+async def create_listing(request: Request, db: Session = Depends(get_db)) -&gt; Response:
+    raw = await request.body()
+    req_msg = pb.CreateListingRequest()
+    try:
+        req_msg.ParseFromString(raw)
+    except DecodeError as exc:
+        raise HTTPException(status_code=400, detail="Invalid protobuf payload") from exc
+
+    if not req_msg.title.strip():
+        raise HTTPException(status_code=422, detail="title is required")
+
+    row = proto_to_orm(req_msg)
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+
+    return proto_response(orm_to_proto(row), request)
+</code></pre>
+<p>Notice that <code>CORSMiddleware</code> detail! Because <code>Content-Type: application/x-protobuf</code> isn’t a classic simple form type, browsers trigger a CORS preflight before sending the request (see <a href="/blog/2026/12/14/cors-minimal-guide/">CORS Without the Headache</a> if you want the quick refresher).</p>
+<hr>
+<h2 id="6-TypeScript-Client-Interop"><a href="#6-TypeScript-Client-Interop" class="headerlink" title="6. TypeScript Client Interop"></a>6. TypeScript Client Interop</h2><p>On the frontend, <code>ts-proto</code> gives you plain TypeScript objects with <code>.encode()</code> and <code>.decode()</code> — no awkward Java-style getters like <code>msg.getTitle()</code>. Calling our FastAPI backend looks like this:</p>
+<pre><code class="ts">// frontend/src/api/listings.ts
+import {
+  CreateListingRequest,
+  Listing,
+  ListingList,
+  ListingStatus,
+} from "../gen/listing";
+
+const API_BASE = "https://api.guidotorres.mx";
+const PROTO_MIME = "application/x-protobuf";
+
+export async function fetchListings(): Promise&lt;Listing[]&gt; {
+  const res = await fetch(`${API_BASE}/api/listings`, {
+    headers: { Accept: PROTO_MIME },
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  const decoded = ListingList.decode(bytes);
+  return decoded.items;
+}
+
+export async function createListing(
+  input: Omit&lt;CreateListingRequest, "status"&gt; &amp; { status?: ListingStatus }
+): Promise&lt;Listing&gt; {
+  const body = CreateListingRequest.encode({
+    title: input.title,
+    address: input.address,
+    priceCents: input.priceCents,
+    status: input.status ?? ListingStatus.LISTING_STATUS_UPCOMING,
+    tags: input.tags,
+  }).finish();
+
+  const res = await fetch(`${API_BASE}/api/listings`, {
+    method: "POST",
+    headers: {
+      "Content-Type": PROTO_MIME,
+      Accept: PROTO_MIME,
+    },
+    body,
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  return Listing.decode(bytes);
+}
+</code></pre>
+<p>And if someone changes <code>price_cents</code> in <code>listing.proto</code> and regenerates code, <strong>TypeScript immediately flags every broken call site at compile time</strong> and <strong>mypy flags every broken mapper on the Python side</strong>. No silent runtime <code>undefined</code> surprises.</p>
+<hr>
+<h2 id="7-Quick-Sanity-Check-When-to-Use-Protobuf-and-When-Not-To"><a href="#7-Quick-Sanity-Check-When-to-Use-Protobuf-and-When-Not-To" class="headerlink" title="7. Quick Sanity Check: When to Use Protobuf (and When Not To)"></a>7. Quick Sanity Check: When to Use Protobuf (and When Not To)</h2><p><strong>Use Protobuf when:</strong></p>
+<ul>
+<li>Multiple languages talk to each other (Python + TypeScript + Go + C++).</li>
+<li>You want a rock-solid, versionable contract that catches drift at compile time.</li>
+<li>You’re pushing big arrays, telemetry, or mobile payloads where payload size and parse speed matter (or you’re moving to gRPC / ConnectRPC).</li>
+</ul>
+<p><strong>Skip Protobuf when:</strong></p>
+<ul>
+<li>It’s a quick internal prototype or tiny 3-endpoint CRUD app where FastAPI’s built-in Pydantic + OpenAPI (<code>openapi-typescript</code>) already gets you 90% of the type safety with zero codegen tooling.</li>
+</ul>
+<p>Start simple, keep your ORM and wire models cleanly separated, and let <code>protoc</code> be the referee between Python and TypeScript.</p>
+</article><section class="jump-container is-flex is-justify-content-space-between my-6"><!-- em is empty placeholder--><em></em><a class="button is-default" href="/blog/2026/12/14/cors-minimal-guide/" title="CORS Without the Headache: A Minimal, Complete Guide"><span class="has-text-weight-semibold">Next: CORS Without the Headache: A Minimal, Complete Guide</span><i class="iconfont icon-next ml-2 has-text-grey"></i></a></section><article class="mt-6 comment-container"><script async repo="guidotorresmx" src="https://utteranc.es/client.js" issue-term="pathname" theme="preferred-color-scheme"></script></article></div></div></main></main><footer class="site-footer is-flex is-flex-direction-column is-align-items-center is-flex-shrink-0"><section class="sns-container"><a class="button is-dark no-hover" title="twitter" target="_blank" rel="noopener nofollow" href="//twitter.com/guidotorresmx"><i class="fa fa-brands fa-twitter icon is-flex"></i></a><a class="button is-dark no-hover" title="github" target="_blank" rel="noopener nofollow" href="//github.com/guidotorresmx"><i class="fa fa-brands fa-github icon is-flex"></i></a><a class="button is-dark no-hover" title="instagram" target="_blank" rel="noopener nofollow" href="//www.instagram.com/guidotorresmx"><i class="fa fa-brands fa-instagram icon is-flex"></i></a><a class="button is-dark no-hover" title="linkedin" target="_blank" rel="noopener nofollow" href="//www.linkedin.com/in/guidotorresmx"><i class="fa fa-brands fa-linkedin icon is-flex"></i></a><a class="button is-dark no-hover" title="facebook" target="_blank" rel="noopener nofollow" href="//www.facebook.com/guidotorresmx"><i class="fa fa-brands fa-facebook icon is-flex"></i></a><a class="button is-dark no-hover" title="mail" target="_blank" rel="noopener nofollow" href="mailto:marco@guidotorres.mx"><i class="fa fa-solid fa-envelope-open icon is-flex"></i></a><a class="button is-dark no-hover" title="telegram" target="_blank" rel="noopener nofollow" href="//t.me/guidotorresmx"><i class="fa fa-brands fa-telegram icon is-flex"></i></a></section><p class="footer-copy has-text-centered">guidotorresmx · Created by <a href="https://github.com/guidotorresmx" target="_blank" rel="noopener noreferrer">@guidotorresmx</a>. Source code at <a href="https://github.com/guidotorresmx/blog" target="_blank" rel="noopener noreferrer">@guidotorresmx/blog</a>. Built with Hexo, Pug &amp; Sass.</p></footer><script async defer src="https://buttons.github.io/buttons.js"></script><script src="/blog/js/post.js"></script></body></html>
