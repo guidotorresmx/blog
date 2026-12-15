@@ -1,0 +1,72 @@
+<!DOCTYPE html><html class="appearance-dark" lang="en"><head><meta charset="UTF-8"><title>Self-Hosting Cal.com (Part 1): Containers, Postgres, and Getting It Running</title><meta name="description" content="Test Engineer · Automation, software, electronics &amp; notes."><meta name="viewport" content="width=device-width, initial-scale=1.0"><!-- Google Analytics --><!-- End Google Analytics -->
+<!-- Baidu Analytics --><!-- End Baidu Analytics --><link rel="icon" href="/blog/images/logo-rounded.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@600;700&amp;display=swap"><link rel="stylesheet" href="/blog/style/common/bulma.css"><link rel="stylesheet" href="/blog/style/base.css"><link rel="stylesheet" href="/blog/style/common/helper.css"><link rel="stylesheet" href="https://www.guidotorres.mx/css/nav.css"><script src="/blog/js/common.js"></script><script src="https://www.guidotorres.mx/js/site-nav.js" defer></script><link rel="stylesheet" href="/blog/style/post.css"><link rel="stylesheet" href="/blog/style/themes/highlight-theme-light.css"><script src="/blog/js/highlight.pack.js"></script><meta name="description" content="If you’ve ever needed a “book a 30-minute call with me” link, you probably looked at Calendly, saw the monthly per-seat pricing for basic features like custom domains or multiple event types, and thought: “Wait, isn’t Cal.com open source?”
+Yep — it is. And you can run the whole thing on your own VPS or homelab server in a couple of containers. No per-seat .."><meta name="generator" content="Hexo 6.3.0">
+<style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
+<link rel="alternate" href="/blog/atom.xml" title="Marco Guido's blog" type="application/atom+xml">
+</head><body class="is-flex is-flex-direction-column"><site-nav class="is-hidden-print" active="blog"></site-nav><div class="nav-topic" hidden aria-hidden="true"><div class="is-full-height" id="postTopic"><!--p.is-full-height.is-flex-shrink-0.is-flex.is-align-items-center.is-justify-content-center= title--><!--p.is-full-height.is-flex-shrink-0.is-flex.is-align-items-center.is-justify-content-center= __('click_back_to_the_top')--></div></div><main><main class="container is-max-widescreen content section post-page pt-4 px-4"><div class="columns is-flex-desktop is-justify-content-center is-flex-direction-row-reverse"><div class="column is-3 is-hidden-mobile"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-What-You-Actually-Need"><span class="toc-text">1. What You Actually Need</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-Grab-the-Official-Docker-Setup"><span class="toc-text">2. Grab the Official Docker Setup</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-Generate-Your-Secrets-And-Don%E2%80%99t-Lose-One-of-Them"><span class="toc-text">3. Generate Your Secrets (And Don’t Lose One of Them)</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-Configure-Database-amp-URLs-in-env"><span class="toc-text">4. Configure Database &amp; URLs in .env</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-Check-docker-compose-yml-and-Boot-It-Up"><span class="toc-text">5. Check docker-compose.yml and Boot It Up</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-Create-Your-First-Account-amp-Event-Type"><span class="toc-text">6. Create Your First Account &amp; Event Type</span></a></li></ol></div><div class="column is-9"><header class="my-4"><a href="/blog/tags/calcom"><i class="tag post-item-tag">calcom</i></a><a href="/blog/tags/self-hosting"><i class="tag post-item-tag">self-hosting</i></a><a href="/blog/tags/docker"><i class="tag post-item-tag">docker</i></a><a href="/blog/tags/postgres"><i class="tag post-item-tag">postgres</i></a><a href="/blog/tags/devops"><i class="tag post-item-tag">devops</i></a></header><h1 class="mt-0 mb-1 is-family-serif" id="postTitle">Self-Hosting Cal.com (Part 1): Containers, Postgres, and Getting It Running</h1><time class="has-text-grey" datetime="2026-12-15T05:05:00.000Z">2026-12-15</time><article class="mt-2 post-content"><p>If you’ve ever needed a “book a 30-minute call with me” link, you probably looked at Calendly, saw the monthly per-seat pricing for basic features like custom domains or multiple event types, and thought: <em>“Wait, isn’t Cal.com open source?”</em></p>
+<p>Yep — it is. And you can run the whole thing on your own VPS or homelab server in a couple of containers. No per-seat tax, your booking data stays in your own Postgres database, and you can tweak whatever you want.</p>
+<p>That said, Cal.com is a full Next.js + Prisma + PostgreSQL app, so there are a few moving parts. Let’s break it down into a two-part series without drowning in enterprise docs.</p>
+<blockquote>
+<p><strong>Series Index:</strong></p>
+<ul>
+<li><strong>Part 1 (this post):</strong> Containers, Postgres, secrets, and getting Cal.com running</li>
+<li><a href="/blog/2026/12/15/calcom-self-hosted-part-2-deployment/">Part 2: Production Deployment, HTTPS, Email, Google Calendar, and Backups</a></li>
+</ul>
+</blockquote>
+<hr>
+<h2 id="1-What-You-Actually-Need"><a href="#1-What-You-Actually-Need" class="headerlink" title="1. What You Actually Need"></a>1. What You Actually Need</h2><p>Before touching Docker, here’s the shopping list:</p>
+<ul>
+<li>A Linux box (VPS or homelab VM) with <strong>at least 2 GB RAM</strong> (4 GB is much happier during builds/migrations).</li>
+<li><strong>Docker</strong> and <strong>Docker Compose</strong> (<code>docker compose version</code>).</li>
+<li><strong>OpenSSL</strong> (already on pretty much every Linux/macOS box) to generate random secrets.</li>
+</ul>
+<p>Under the hood, a self-hosted Cal.com stack is just two core containers:</p>
+<pre><code class="text">[ Cal.com Web App (Next.js + Prisma) ]  ---&gt;  [ PostgreSQL ]
+</code></pre>
+<hr>
+<h2 id="2-Grab-the-Official-Docker-Setup"><a href="#2-Grab-the-Official-Docker-Setup" class="headerlink" title="2. Grab the Official Docker Setup"></a>2. Grab the Official Docker Setup</h2><p>Cal.com maintains a dedicated repo for Docker deployments so you don’t have to build the monorepo from scratch on a $5 VPS (trust me, don’t build the Next.js monorepo on a 2 GB VPS unless you enjoy watching <code>OOMKilled</code>).</p>
+<pre><code class="bash">git clone https://github.com/calcom/docker.git calcom
+cd calcom
+cp .env.example .env
+</code></pre>
+<hr>
+<h2 id="3-Generate-Your-Secrets-And-Don’t-Lose-One-of-Them"><a href="#3-Generate-Your-Secrets-And-Don’t-Lose-One-of-Them" class="headerlink" title="3. Generate Your Secrets (And Don’t Lose One of Them)"></a>3. Generate Your Secrets (And Don’t Lose One of Them)</h2><p>Open <code>.env</code> and look for the secret keys. You want real, random strings here — never leave defaults in place.</p>
+<p>Run this twice to generate two distinct 32-byte keys:</p>
+<pre><code class="bash">openssl rand -base64 32
+openssl rand -base64 32
+</code></pre>
+<p>Plug them into <code>.env</code>:</p>
+<pre><code class="dotenv">NEXTAUTH_SECRET=your_first_random_string_here
+CALENDSO_ENCRYPTION_KEY=your_second_random_string_here
+</code></pre>
+<blockquote>
+<p><strong>Important:</strong> Back up <code>CALENDSO_ENCRYPTION_KEY</code> somewhere safe (like your password manager). Cal.com uses it to encrypt OAuth tokens (like your Google Calendar credentials) inside Postgres. If you lose that key and regenerate a new one later, everyone’s connected calendars will break until they reconnect.</p>
+</blockquote>
+<hr>
+<h2 id="4-Configure-Database-amp-URLs-in-env"><a href="#4-Configure-Database-amp-URLs-in-env" class="headerlink" title="4. Configure Database &amp; URLs in .env"></a>4. Configure Database &amp; URLs in <code>.env</code></h2><p>In the same <code>.env</code> file, set your Postgres password and the URL where you’ll access the app. If you’re testing locally first, <code>localhost:3000</code> is fine (we’ll switch this to your real <code>https://</code> domain in Part 2):</p>
+<pre><code class="dotenv">POSTGRES_USER=calcom
+POSTGRES_PASSWORD=pick_a_strong_db_password
+POSTGRES_DB=calendso
+
+DATABASE_URL=postgresql://calcom:pick_a_strong_db_password@database:5432/calendso
+
+NEXT_PUBLIC_WEBAPP_URL=http://localhost:3000
+NEXTAUTH_URL=http://localhost:3000
+</code></pre>
+<p>Notice the hostname <code>@database:5432</code> — that matches the <code>database</code> service name inside <code>docker-compose.yml</code>.</p>
+<hr>
+<h2 id="5-Check-docker-compose-yml-and-Boot-It-Up"><a href="#5-Check-docker-compose-yml-and-Boot-It-Up" class="headerlink" title="5. Check docker-compose.yml and Boot It Up"></a>5. Check <code>docker-compose.yml</code> and Boot It Up</h2><p>The repo’s <code>docker-compose.yml</code> wires up the <code>database</code> (PostgreSQL) and <code>calcom</code> containers, mounts a persistent volume for Postgres data, and runs Prisma migrations automatically on startup.</p>
+<p>Start everything in the background and tail the logs:</p>
+<pre><code class="bash">docker compose up -d
+docker compose logs -f calcom
+</code></pre>
+<p>Give it a minute or two on the first boot — Prisma needs to create all the tables and run initial migrations. Once you see it listening on port <code>3000</code>, open <code>http://localhost:3000</code> (or <code>http://your-server-ip:3000</code>) in your browser.</p>
+<hr>
+<h2 id="6-Create-Your-First-Account-amp-Event-Type"><a href="#6-Create-Your-First-Account-amp-Event-Type" class="headerlink" title="6. Create Your First Account &amp; Event Type"></a>6. Create Your First Account &amp; Event Type</h2><p>On first visit, Cal.com walks you through creating your admin/first user account. Once you’re in:</p>
+<ol>
+<li>Set your <strong>timezone</strong> and <strong>availability</strong> (e.g., Mon–Fri 9:00–17:00).</li>
+<li>Create an <strong>Event Type</strong> (say, <em>30 Min Chat</em>).</li>
+<li>Copy your booking link and test booking a slot in an incognito window.</li>
+</ol>
+<p>Right now, it’s running locally over plain HTTP without email sending or Google Calendar sync. In <strong><a href="/blog/2026/12/15/calcom-self-hosted-part-2-deployment/">Part 2</a></strong>, we’ll put it behind HTTPS on a real domain, hook up SMTP for invite emails, connect Google Calendar, and set up painless backups and updates.</p>
+</article><section class="jump-container is-flex is-justify-content-space-between my-6"><!-- em is empty placeholder--><a class="button is-default" href="/blog/2026/12/15/calcom-self-hosted-part-2-deployment/" title="Self-Hosting Cal.com (Part 2): Production Deployment, HTTPS, Email, and Backups"><i class="iconfont icon-prev mr-2 has-text-grey"></i><span class="has-text-weight-semibold">Previous: Self-Hosting Cal.com (Part 2): Production Deployment, HTTPS, Email, and Backups</span></a><a class="button is-default" href="/blog/2026/12/15/self-hosting-github-runners-in-a-container/" title="Self-Hosting GitHub Actions Runners in a Container (Without Losing Your Mind)"><span class="has-text-weight-semibold">Next: Self-Hosting GitHub Actions Runners in a Container (Without Losing Your Mind)</span><i class="iconfont icon-next ml-2 has-text-grey"></i></a></section><article class="mt-6 comment-container"><script async repo="guidotorresmx" src="https://utteranc.es/client.js" issue-term="pathname" theme="preferred-color-scheme"></script></article></div></div></main></main><footer class="site-footer is-flex is-flex-direction-column is-align-items-center is-flex-shrink-0"><section class="sns-container"><a class="button is-dark no-hover" title="twitter" target="_blank" rel="noopener nofollow" href="//twitter.com/guidotorresmx"><i class="fa fa-brands fa-twitter icon is-flex"></i></a><a class="button is-dark no-hover" title="github" target="_blank" rel="noopener nofollow" href="//github.com/guidotorresmx"><i class="fa fa-brands fa-github icon is-flex"></i></a><a class="button is-dark no-hover" title="instagram" target="_blank" rel="noopener nofollow" href="//www.instagram.com/guidotorresmx"><i class="fa fa-brands fa-instagram icon is-flex"></i></a><a class="button is-dark no-hover" title="linkedin" target="_blank" rel="noopener nofollow" href="//www.linkedin.com/in/guidotorresmx"><i class="fa fa-brands fa-linkedin icon is-flex"></i></a><a class="button is-dark no-hover" title="facebook" target="_blank" rel="noopener nofollow" href="//www.facebook.com/guidotorresmx"><i class="fa fa-brands fa-facebook icon is-flex"></i></a><a class="button is-dark no-hover" title="mail" target="_blank" rel="noopener nofollow" href="mailto:marco@guidotorres.mx"><i class="fa fa-solid fa-envelope-open icon is-flex"></i></a><a class="button is-dark no-hover" title="telegram" target="_blank" rel="noopener nofollow" href="//t.me/guidotorresmx"><i class="fa fa-brands fa-telegram icon is-flex"></i></a></section><p class="footer-copy has-text-centered">guidotorresmx · Created by <a href="https://github.com/guidotorresmx" target="_blank" rel="noopener noreferrer">@guidotorresmx</a>. Source code at <a href="https://github.com/guidotorresmx/blog" target="_blank" rel="noopener noreferrer">@guidotorresmx/blog</a>. Built with Hexo, Pug &amp; Sass.</p></footer><script async defer src="https://buttons.github.io/buttons.js"></script><script src="/blog/js/post.js"></script></body></html>

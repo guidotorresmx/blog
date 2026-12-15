@@ -1,0 +1,83 @@
+<!DOCTYPE html><html class="appearance-dark" lang="en"><head><meta charset="UTF-8"><title>Self-Hosting Cal.com (Part 2): Production Deployment, HTTPS, Email, and Backups</title><meta name="description" content="Test Engineer · Automation, software, electronics &amp; notes."><meta name="viewport" content="width=device-width, initial-scale=1.0"><!-- Google Analytics --><!-- End Google Analytics -->
+<!-- Baidu Analytics --><!-- End Baidu Analytics --><link rel="icon" href="/blog/images/logo-rounded.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@600;700&amp;display=swap"><link rel="stylesheet" href="/blog/style/common/bulma.css"><link rel="stylesheet" href="/blog/style/base.css"><link rel="stylesheet" href="/blog/style/common/helper.css"><link rel="stylesheet" href="https://www.guidotorres.mx/css/nav.css"><script src="/blog/js/common.js"></script><script src="https://www.guidotorres.mx/js/site-nav.js" defer></script><link rel="stylesheet" href="/blog/style/post.css"><link rel="stylesheet" href="/blog/style/themes/highlight-theme-light.css"><script src="/blog/js/highlight.pack.js"></script><meta name="description" content="In Part 1, we got Cal.com running in Docker with PostgreSQL. Great for kicking the tires, not yet ready to send to clients — nobody wants to book a meeting on http://203.0.113.42:3000 with no confirmation emails.
+Let’s turn that container stack into a real production deployment with HTTPS, working email invites, Google Calendar sync, and zero-drama backups.."><meta name="generator" content="Hexo 6.3.0">
+<style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
+<link rel="alternate" href="/blog/atom.xml" title="Marco Guido's blog" type="application/atom+xml">
+</head><body class="is-flex is-flex-direction-column"><site-nav class="is-hidden-print" active="blog"></site-nav><div class="nav-topic" hidden aria-hidden="true"><div class="is-full-height" id="postTopic"><!--p.is-full-height.is-flex-shrink-0.is-flex.is-align-items-center.is-justify-content-center= title--><!--p.is-full-height.is-flex-shrink-0.is-flex.is-align-items-center.is-justify-content-center= __('click_back_to_the_top')--></div></div><main><main class="container is-max-widescreen content section post-page pt-4 px-4"><div class="columns is-flex-desktop is-justify-content-center is-flex-direction-row-reverse"><div class="column is-3 is-hidden-mobile"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-Point-a-Domain-and-Put-It-Behind-HTTPS"><span class="toc-text">1. Point a Domain and Put It Behind HTTPS</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Update-env-for-Your-Real-URL"><span class="toc-text">Update .env for Your Real URL</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-Hook-Up-Transactional-Email-SMTP"><span class="toc-text">2. Hook Up Transactional Email (SMTP)</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-Connect-Google-Calendar-So-Double-Booking-Never-Happens"><span class="toc-text">3. Connect Google Calendar (So Double-Booking Never Happens)</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-Backups-Updates-and-Auto-Deploys"><span class="toc-text">4. Backups, Updates, and Auto-Deploys</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Automated-Postgres-Backups"><span class="toc-text">Automated Postgres Backups</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Updating-Cal-com-Cleanly"><span class="toc-text">Updating Cal.com Cleanly</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Optional-Auto-Deploy-via-GitHub-Actions"><span class="toc-text">Optional: Auto-Deploy via GitHub Actions</span></a></li></ol></li></ol></div><div class="column is-9"><header class="my-4"><a href="/blog/tags/calcom"><i class="tag post-item-tag">calcom</i></a><a href="/blog/tags/self-hosting"><i class="tag post-item-tag">self-hosting</i></a><a href="/blog/tags/docker"><i class="tag post-item-tag">docker</i></a><a href="/blog/tags/devops"><i class="tag post-item-tag">devops</i></a><a href="/blog/tags/caddy"><i class="tag post-item-tag">caddy</i></a><a href="/blog/tags/nginx"><i class="tag post-item-tag">nginx</i></a></header><h1 class="mt-0 mb-1 is-family-serif" id="postTitle">Self-Hosting Cal.com (Part 2): Production Deployment, HTTPS, Email, and Backups</h1><time class="has-text-grey" datetime="2026-12-15T05:15:00.000Z">2026-12-15</time><article class="mt-2 post-content"><p>In <a href="/blog/2026/12/15/calcom-self-hosted-part-1-setup/">Part 1</a>, we got Cal.com running in Docker with PostgreSQL. Great for kicking the tires, not yet ready to send to clients — nobody wants to book a meeting on <code>http://203.0.113.42:3000</code> with no confirmation emails.</p>
+<p>Let’s turn that container stack into a real production deployment with HTTPS, working email invites, Google Calendar sync, and zero-drama backups.</p>
+<blockquote>
+<p><strong>Series Index:</strong></p>
+<ul>
+<li><a href="/blog/2026/12/15/calcom-self-hosted-part-1-setup/">Part 1: Containers, Postgres, secrets, and getting Cal.com running</a></li>
+<li><strong>Part 2 (this post):</strong> Production deployment, HTTPS, email, Google Calendar, and backups</li>
+</ul>
+</blockquote>
+<hr>
+<h2 id="1-Point-a-Domain-and-Put-It-Behind-HTTPS"><a href="#1-Point-a-Domain-and-Put-It-Behind-HTTPS" class="headerlink" title="1. Point a Domain and Put It Behind HTTPS"></a>1. Point a Domain and Put It Behind HTTPS</h2><p>First, create an <code>A</code> record in your DNS (Cloudflare, Route53, Porkbun, whatever you use) pointing <code>cal.yourdomain.com</code> to your server’s public IP.</p>
+<p>Next, you want a reverse proxy in front of port <code>3000</code> so you get automatic TLS certificates. <strong>Caddy</strong> is the easiest possible option — the entire config (<code>Caddyfile</code>) is literally three lines:</p>
+<pre><code class="caddyfile">cal.yourdomain.com {
+    reverse_proxy localhost:3000
+}
+</code></pre>
+<p>If you’re already running <strong>Nginx</strong>, proxy to <code>http://127.0.0.1:3000</code> with WebSocket/header forwarding and run <code>certbot --nginx -d cal.yourdomain.com</code>:</p>
+<pre><code class="nginx">server {
+    server_name cal.yourdomain.com;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+</code></pre>
+<h3 id="Update-env-for-Your-Real-URL"><a href="#Update-env-for-Your-Real-URL" class="headerlink" title="Update .env for Your Real URL"></a>Update <code>.env</code> for Your Real URL</h3><p>Now tell Cal.com its public HTTPS address in <code>.env</code>:</p>
+<pre><code class="dotenv">NEXT_PUBLIC_WEBAPP_URL=https://cal.yourdomain.com
+NEXTAUTH_URL=https://cal.yourdomain.com
+</code></pre>
+<p>Restart the container so Next.js picks up the updated environment:</p>
+<pre><code class="bash">docker compose up -d --force-recreate calcom
+</code></pre>
+<hr>
+<h2 id="2-Hook-Up-Transactional-Email-SMTP"><a href="#2-Hook-Up-Transactional-Email-SMTP" class="headerlink" title="2. Hook Up Transactional Email (SMTP)"></a>2. Hook Up Transactional Email (SMTP)</h2><p>Without SMTP, Cal.com can’t send booking confirmations, calendar <code>.ics</code> invites, or password resets. Any transactional provider works (Resend, Postmark, AWS SES, Mailgun, or even your own SMTP relay).</p>
+<p>Add these to <code>.env</code>:</p>
+<pre><code class="dotenv">EMAIL_FROM=cal@yourdomain.com
+EMAIL_SERVER_HOST=smtp.resend.com
+EMAIL_SERVER_PORT=587
+EMAIL_SERVER_USER=resend
+EMAIL_SERVER_PASSWORD=re_your_api_key_here
+</code></pre>
+<p>Recreate the <code>calcom</code> container (<code>docker compose up -d --force-recreate calcom</code>) and do a test booking to confirm the invite lands in your inbox (and not spam — make sure your domain has SPF/DKIM set up with your mail provider!).</p>
+<hr>
+<h2 id="3-Connect-Google-Calendar-So-Double-Booking-Never-Happens"><a href="#3-Connect-Google-Calendar-So-Double-Booking-Never-Happens" class="headerlink" title="3. Connect Google Calendar (So Double-Booking Never Happens)"></a>3. Connect Google Calendar (So Double-Booking Never Happens)</h2><p>To check your availability and drop events onto your Google Calendar automatically, you’ll need a Google OAuth app:</p>
+<ol>
+<li>Go to <strong>Google Cloud Console → APIs &amp; Services → Credentials</strong>.</li>
+<li>Enable the <strong>Google Calendar API</strong>.</li>
+<li>Create an <strong>OAuth 2.0 Client ID</strong> (Web application).</li>
+<li>Under <strong>Authorized redirect URIs</strong>, add:<pre><code class="text">https://cal.yourdomain.com/api/integrations/googlecalendar/callback
+</code></pre>
+</li>
+<li>Put the credentials into <code>.env</code> (or JSON inside <code>GOOGLE_API_CREDENTIALS</code> depending on your <code>calcom/docker</code> version):</li>
+</ol>
+<pre><code class="dotenv">GOOGLE_API_CREDENTIALS={"web":{"client_id":"YOUR_CLIENT_ID","client_secret":"YOUR_CLIENT_SECRET","redirect_uris":["https://cal.yourdomain.com/api/integrations/googlecalendar/callback"]}}
+</code></pre>
+<p>Restart the <code>calcom</code> container, then head to <strong>Apps → Google Calendar</strong> inside the Cal.com UI and click <strong>Install</strong>.</p>
+<p><em>(Remember from Part 1: your <code>CALENDSO_ENCRYPTION_KEY</code> is what encrypts this OAuth token in Postgres — keep it backed up!)</em></p>
+<hr>
+<h2 id="4-Backups-Updates-and-Auto-Deploys"><a href="#4-Backups-Updates-and-Auto-Deploys" class="headerlink" title="4. Backups, Updates, and Auto-Deploys"></a>4. Backups, Updates, and Auto-Deploys</h2><h3 id="Automated-Postgres-Backups"><a href="#Automated-Postgres-Backups" class="headerlink" title="Automated Postgres Backups"></a>Automated Postgres Backups</h3><p>Your entire booking history lives in Postgres. A one-liner cron job using <code>pg_dump</code> keeps you safe:</p>
+<pre><code class="bash"># Run daily at 3:00 AM via crontab -e
+0 3 * * * docker exec calcom-database-1 pg_dump -U calcom calendso | gzip &gt; /backups/calcom-$(date +\%F).sql.gz
+</code></pre>
+<p><em>(Check your exact container name with <code>docker ps</code> — it’s usually <code>&lt;folder&gt;-database-1</code>.)</em></p>
+<h3 id="Updating-Cal-com-Cleanly"><a href="#Updating-Cal-com-Cleanly" class="headerlink" title="Updating Cal.com Cleanly"></a>Updating Cal.com Cleanly</h3><p>When a new release drops:</p>
+<pre><code class="bash">cd calcom
+git pull
+docker compose pull
+docker compose up -d
+</code></pre>
+<p>Always take a quick <code>pg_dump</code> before upgrading major versions just in case a Prisma migration gets spicy.</p>
+<h3 id="Optional-Auto-Deploy-via-GitHub-Actions"><a href="#Optional-Auto-Deploy-via-GitHub-Actions" class="headerlink" title="Optional: Auto-Deploy via GitHub Actions"></a>Optional: Auto-Deploy via GitHub Actions</h3><p>If you keep your <code>docker-compose.yml</code> (without <code>.env</code>!) in a private GitHub repo, you can pair this with a <a href="/blog/2026/12/14/self-hosting-github-runners-in-a-container/">self-hosted GitHub Actions runner in a container</a> or SSH deploy action so pushing a config change runs <code>docker compose up -d</code> automatically.</p>
+<p>That’s it — you’ve got your own Calendly alternative running on your own domain, backed by your own database, with zero monthly per-seat fees.</p>
+</article><section class="jump-container is-flex is-justify-content-space-between my-6"><!-- em is empty placeholder--><em></em><a class="button is-default" href="/blog/2026/12/15/calcom-self-hosted-part-1-setup/" title="Self-Hosting Cal.com (Part 1): Containers, Postgres, and Getting It Running"><span class="has-text-weight-semibold">Next: Self-Hosting Cal.com (Part 1): Containers, Postgres, and Getting It Running</span><i class="iconfont icon-next ml-2 has-text-grey"></i></a></section><article class="mt-6 comment-container"><script async repo="guidotorresmx" src="https://utteranc.es/client.js" issue-term="pathname" theme="preferred-color-scheme"></script></article></div></div></main></main><footer class="site-footer is-flex is-flex-direction-column is-align-items-center is-flex-shrink-0"><section class="sns-container"><a class="button is-dark no-hover" title="twitter" target="_blank" rel="noopener nofollow" href="//twitter.com/guidotorresmx"><i class="fa fa-brands fa-twitter icon is-flex"></i></a><a class="button is-dark no-hover" title="github" target="_blank" rel="noopener nofollow" href="//github.com/guidotorresmx"><i class="fa fa-brands fa-github icon is-flex"></i></a><a class="button is-dark no-hover" title="instagram" target="_blank" rel="noopener nofollow" href="//www.instagram.com/guidotorresmx"><i class="fa fa-brands fa-instagram icon is-flex"></i></a><a class="button is-dark no-hover" title="linkedin" target="_blank" rel="noopener nofollow" href="//www.linkedin.com/in/guidotorresmx"><i class="fa fa-brands fa-linkedin icon is-flex"></i></a><a class="button is-dark no-hover" title="facebook" target="_blank" rel="noopener nofollow" href="//www.facebook.com/guidotorresmx"><i class="fa fa-brands fa-facebook icon is-flex"></i></a><a class="button is-dark no-hover" title="mail" target="_blank" rel="noopener nofollow" href="mailto:marco@guidotorres.mx"><i class="fa fa-solid fa-envelope-open icon is-flex"></i></a><a class="button is-dark no-hover" title="telegram" target="_blank" rel="noopener nofollow" href="//t.me/guidotorresmx"><i class="fa fa-brands fa-telegram icon is-flex"></i></a></section><p class="footer-copy has-text-centered">guidotorresmx · Created by <a href="https://github.com/guidotorresmx" target="_blank" rel="noopener noreferrer">@guidotorresmx</a>. Source code at <a href="https://github.com/guidotorresmx/blog" target="_blank" rel="noopener noreferrer">@guidotorresmx/blog</a>. Built with Hexo, Pug &amp; Sass.</p></footer><script async defer src="https://buttons.github.io/buttons.js"></script><script src="/blog/js/post.js"></script></body></html>
